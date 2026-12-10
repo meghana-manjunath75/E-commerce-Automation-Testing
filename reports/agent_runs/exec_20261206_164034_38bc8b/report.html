@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Test Report - exec_20261206_164034_38bc8b</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 32px; color: #0f172a; background: #f8fafc; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    h1 { margin-top: 0; font-size: 22px; }
+    h2 { font-size: 16px; margin-top: 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; color: #fff; font-weight: 700; background: #16a34a; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { background: #f1f5f9; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>AI Web Testing Agent — Execution Report <span class="badge">PASS</span></h1>
+    <p><strong>Execution ID:</strong> <code>exec_20261206_164034_38bc8b</code></p>
+    <p><strong>Target Website URL:</strong> http://127.0.0.1:3000/register</p>
+    <p><strong>User Prompt:</strong> Register a user using a valid email address. Attempt registration again using the same email address. Verify that duplicate registration is prevented and an appropriate error is displayed.</p>
+    <p><strong>Expected Behavior:</strong> Duplicate registration must be rejected with a meaningful validation message.</p>
+    <p><strong>Actual Observed Behavior:</strong> Opened http://127.0.0.1:3000/register (Title: &#x27;Demo Store - Register&#x27;); Discovered 4 visible form fields: [&#x27;name&#x27;, &#x27;email&#x27;, &#x27;password&#x27;, &#x27;confirm_password&#x27;]; Visible page text: Create Account Registration successful for testuser@example.com! Welcome, Test User. Full Name Email Address Password Confirm Password Register; Opened http://127.0.0.1:3000/register (Title: &#x27;Demo Store - Register&#x27;); Validation check -&gt; &#x27;An account with email &#x27;testuser@example.com&#x27; is already registered. Duplicate registration is not allowed. | Please fill out this field.&#x27;</p>
+    <p><strong>Duration:</strong> 9.53s</p>
+  </div>
+
+  <div class="card">
+    <h2>Assertion Results</h2>
+    <table>
+      <thead><tr><th>Rule</th><th>Result</th><th>Evidence</th></tr></thead>
+      <tbody><tr><td>Validation message contains one of [&#x27;already&#x27;, &#x27;exists&#x27;, &#x27;duplicate&#x27;, &#x27;registered&#x27;, &#x27;in use&#x27;, &#x27;taken&#x27;]</td><td><strong>PASS</strong></td><td>Observed validation/text: &#x27;An account with email &#x27;testuser@example.com&#x27; is already registered. Duplicate registration is not allowed. | Please fill out this field.&#x27;</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Execution Steps</h2>
+    <table>
+      <thead><tr><th>#</th><th>Action</th><th>Description</th><th>Status</th><th>Duration</th><th>Details</th></tr></thead>
+      <tbody><tr><td>1</td><td><code>open_url</code></td><td>Open registration page at http://127.0.0.1:3000/register</td><td><strong>Passed</strong></td><td>0.762s</td><td>Opened http://127.0.0.1:3000/register (Title: &#x27;Demo Store - Register&#x27;)</td></tr>
+<tr><td>2</td><td><code>inspect_page</code></td><td>Inspect visible form fields and submit controls on the registration page</td><td><strong>Passed</strong></td><td>0.157s</td><td>Discovered 4 visible form fields: [&#x27;name&#x27;, &#x27;email&#x27;, &#x27;password&#x27;, &#x27;confirm_password&#x27;]</td></tr>
+<tr><td>3</td><td><code>fill_form</code></td><td>Populate registration form fields using test email testuser@example.com</td><td><strong>Passed</strong></td><td>0.345s</td><td>Populated fields: [&#x27;name&#x27;, &#x27;email&#x27;, &#x27;password&#x27;, &#x27;confirm_password&#x27;]</td></tr>
+<tr><td>4</td><td><code>take_screenshot</code></td><td>Capture screenshot of populated first registration form</td><td><strong>Passed</strong></td><td>0.06s</td><td>Captured screenshot: first_registration_filled_164037_286004.png</td></tr>
+<tr><td>5</td><td><code>submit_form</code></td><td>Submit the first registration</td><td><strong>Passed</strong></td><td>0.064s</td><td>Submitted form via &#x27;Register&#x27;</td></tr>
+<tr><td>6</td><td><code>wait_for_transition</code></td><td>Wait for first registration response</td><td><strong>Passed</strong></td><td>2.049s</td><td>Waited for transition; current URL is http://127.0.0.1:3000/register</td></tr>
+<tr><td>7</td><td><code>read_visible_text</code></td><td>Verify first registration outcome from visible page state</td><td><strong>Passed</strong></td><td>0.014s</td><td>Read page text (143 chars)</td></tr>
+<tr><td>8</td><td><code>take_screenshot</code></td><td>Capture screenshot after first registration submission</td><td><strong>Passed</strong></td><td>0.057s</td><td>Captured screenshot: first_registration_result_164039_480465.png</td></tr>
+<tr><td>9</td><td><code>open_url</code></td><td>Navigate back to registration page for duplicate attempt</td><td><strong>Passed</strong></td><td>0.06s</td><td>Opened http://127.0.0.1:3000/register (Title: &#x27;Demo Store - Register&#x27;)</td></tr>
+<tr><td>10</td><td><code>fill_form</code></td><td>Attempt second registration using the same email testuser@example.com</td><td><strong>Passed</strong></td><td>0.321s</td><td>Populated fields: [&#x27;name&#x27;, &#x27;email&#x27;, &#x27;password&#x27;, &#x27;confirm_password&#x27;]</td></tr>
+<tr><td>11</td><td><code>submit_form</code></td><td>Submit the duplicate registration</td><td><strong>Passed</strong></td><td>0.036s</td><td>Submitted form via &#x27;Register&#x27;</td></tr>
+<tr><td>12</td><td><code>wait_for_transition</code></td><td>Wait for duplicate registration response</td><td><strong>Passed</strong></td><td>2.008s</td><td>Waited for transition; current URL is http://127.0.0.1:3000/register</td></tr>
+<tr><td>13</td><td><code>check_validation_message</code></td><td>Verify duplicate email rejection and meaningful validation error message</td><td><strong>Passed</strong></td><td>0.099s</td><td>Validated error message: &#x27;An account with email &#x27;testuser@example.com&#x27; is already registered. Duplicate registration is not allowed. | Please fill out this field.&#x27;</td></tr>
+<tr><td>14</td><td><code>take_screenshot</code></td><td>Capture screenshot of duplicate email validation error</td><td><strong>Passed</strong></td><td>0.054s</td><td>Captured screenshot: duplicate_registration_validation_164042_079831.png</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Captured Screenshots</h2>
+    <ul><li><code>first_registration_filled_164037_286004.png</code> — first_registration_filled</li>
+<li><code>first_registration_result_164039_480465.png</code> — first_registration_result</li>
+<li><code>duplicate_registration_validation_164042_079831.png</code> — duplicate_registration_validation</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>Browser Execution Logs</h2>
+    <pre>[2026-12-06T11:10:34.792937+00:00] [INFO] Starting browser session (headed=True)
+[2026-12-06T11:10:36.015688+00:00] [SUCCESS] Chrome WebDriver launched successfully
+[2026-12-06T11:10:36.015789+00:00] [INFO] Step 1: Open registration page at http://127.0.0.1:3000/register
+[2026-12-06T11:10:36.777358+00:00] [SUCCESS] Step 1 passed: Opened http://127.0.0.1:3000/register (Title: &#x27;Demo Store - Register&#x27;)
+[2026-12-06T11:10:36.778656+00:00] [INFO] Step 2: Inspect visible form fields and submit controls on the registration page
+[2026-12-06T11:10:36.935319+00:00] [SUCCESS] Step 2 passed: Discovered 4 visible form fields: [&#x27;name&#x27;, &#x27;email&#x27;, &#x27;password&#x27;, &#x27;confirm_password&#x27;]
+[2026-12-06T11:10:36.938713+00:00] [INFO] Step 3: Populate registration form fields using test email testuser@example.com
+[2026-12-06T11:10:37.160384+00:00] [INFO] Filled field &#x27;name&#x27; with &#x27;Test User&#x27;
+[2026-12-06T11:10:37.198840+00:00] [INFO] Filled field &#x27;email&#x27; with &#x27;testuser@example.com&#x27;
+[2026-12-06T11:10:37.240797+00:00] [INFO] Filled field &#x27;password&#x27; with &#x27;********&#x27;
+[2026-12-06T11:10:37.283758+00:00] [INFO] Filled field &#x27;confirm_password&#x27; with &#x27;********&#x27;
+[2026-12-06T11:10:37.283883+00:00] [SUCCESS] Step 3 passed: Populated fields: [&#x27;name&#x27;, &#x27;email&#x27;, &#x27;password&#x27;, &#x27;confirm_password&#x27;]
+[2026-12-06T11:10:37.285820+00:00] [INFO] Step 4: Capture screenshot of populated first registration form
+[2026-12-06T11:10:37.345330+00:00] [SUCCESS] Step 4 passed: Captured screenshot: first_registration_filled_164037_286004.png
+[2026-12-06T11:10:37.347443+00:00] [INFO] Step 5: Submit the first registration
+[2026-12-06T11:10:37.411899+00:00] [SUCCESS] Step 5 passed: Submitted form via &#x27;Register&#x27;
+[2026-12-06T11:10:37.413589+00:00] [INFO] Step 6: Wait for first registration response
+[2026-12-06T11:10:39.462820+00:00] [SUCCESS] Step 6 passed: Waited for transition; current URL is http://127.0.0.1:3000/register
+[2026-12-06T11:10:39.464383+00:00] [INFO] Step 7: Verify first registration outcome from visible page state
+[2026-12-06T11:10:39.478305+00:00] [SUCCESS] Step 7 passed: Read page text (143 chars)
+[2026-12-06T11:10:39.480390+00:00] [INFO] Step 8: Capture screenshot after first registration submission
+[2026-12-06T11:10:39.537115+00:00] [SUCCESS] Step 8 passed: Captured screenshot: first_registration_result_164039_480465.png
+[2026-12-06T11:10:39.540546+00:00] [INFO] Step 9: Navigate back to registration page for duplicate attempt
+[2026-12-06T11:10:39.600941+00:00] [SUCCESS] Step 9 passed: Opened http://127.0.0.1:3000/register (Title: &#x27;Demo Store - Register&#x27;)
+[2026-12-06T11:10:39.607941+00:00] [INFO] Step 10: Attempt second registration using the same email testuser@example.com
+[2026-12-06T11:10:39.800118+00:00] [INFO] Filled field &#x27;name&#x27; with &#x27;Test User&#x27;
+[2026-12-06T11:10:39.848391+00:00] [INFO] Filled field &#x27;email&#x27; with &#x27;testuser@example.com&#x27;
+[2026-12-06T11:10:39.890220+00:00] [INFO] Filled field &#x27;password&#x27; with &#x27;********&#x27;
+[2026-12-06T11:10:39.929304+00:00] [INFO] Filled field &#x27;confirm_password&#x27; with &#x27;********&#x27;
+[2026-12-06T11:10:39.929422+00:00] [SUCCESS] Step 10 passed: Populated fields: [&#x27;name&#x27;, &#x27;email&#x27;, &#x27;password&#x27;, &#x27;confirm_password&#x27;]
+[2026-12-06T11:10:39.930915+00:00] [INFO] Step 11: Submit the duplicate registration
+[2026-12-06T11:10:39.967056+00:00] [SUCCESS] Step 11 passed: Submitted form via &#x27;Register&#x27;
+[2026-12-06T11:10:39.969570+00:00] [INFO] Step 12: Wait for duplicate registration response
+[2026-12-06T11:10:41.977270+00:00] [SUCCESS] Step 12 passed: Waited for transition; current URL is http://127.0.0.1:3000/register
+[2026-12-06T11:10:41.978916+00:00] [INFO] Step 13: Verify duplicate email rejection and meaningful validation error message
+[2026-12-06T11:10:42.078327+00:00] [SUCCESS] Step 13 passed: Validated error message: &#x27;An account with email &#x27;testuser@example.com&#x27; is already registered. Duplicate registration is not allowed. | Please fill out this field.&#x27;
+[2026-12-06T11:10:42.079733+00:00] [INFO] Step 14: Capture screenshot of duplicate email validation error
+[2026-12-06T11:10:42.133608+00:00] [SUCCESS] Step 14 passed: Captured screenshot: duplicate_registration_validation_164042_079831.png
+[2026-12-06T11:10:44.320607+00:00] [INFO] Browser session closed</pre>
+  </div>
+</body>
+</html>

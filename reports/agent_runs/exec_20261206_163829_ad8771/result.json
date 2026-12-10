@@ -1,0 +1,554 @@
+{
+  "execution_id": "exec_20261206_163829_ad8771",
+  "status": "Completed",
+  "verdict": "PASS",
+  "started_at": "2026-12-06T11:08:29.015029+00:00",
+  "finished_at": "2026-12-06T11:08:41.905930+00:00",
+  "duration": 12.89,
+  "website_url": "http://127.0.0.1:3000/register",
+  "user_prompt": "Register a new user using the email testuser@example.com. Then attempt to register again using the same email address. Verify that the application rejects the duplicate email and displays an appropriate error message.",
+  "expected_result": "The application must prevent duplicate registrations and show a meaningful validation error.",
+  "actual_result": "Opened http://127.0.0.1:3000/register (Title: 'Demo Store - Register'); Discovered 4 visible form fields: ['name', 'email', 'password', 'confirm_password']; Visible page text: Create Account Registration successful for testuser@example.com! Welcome, Test User. Full Name Email Address Password Confirm Password Register; Opened http://127.0.0.1:3000/register (Title: 'Demo Store - Register'); Validation check -> 'An account with email 'testuser@example.com' is already registered. Duplicate registration is not allowed. | Please fill out this field.'",
+  "generated_plan": {
+    "objective": "Verify that duplicate email registration is rejected with a clear validation error.",
+    "target_url": "http://127.0.0.1:3000/register",
+    "preconditions": [
+      "Target registration URL is reachable.",
+      "Test email 'testuser@example.com' is not already registered before step 1 (or test data uses a fresh email)."
+    ],
+    "form_fields": [
+      "name",
+      "email",
+      "password",
+      "confirm_password"
+    ],
+    "test_data": {
+      "name": "Test User",
+      "email": "testuser@example.com",
+      "username": "testuser@example.com",
+      "password": "StrongPassword@123",
+      "confirm_password": "StrongPassword@123"
+    },
+    "browser_actions": [
+      {
+        "step_number": 1,
+        "action": "open_url",
+        "target": "http://127.0.0.1:3000/register",
+        "value": "",
+        "description": "Open registration page at http://127.0.0.1:3000/register"
+      },
+      {
+        "step_number": 2,
+        "action": "inspect_page",
+        "target": "registration form",
+        "value": "",
+        "description": "Inspect visible form fields and submit controls on the registration page"
+      },
+      {
+        "step_number": 3,
+        "action": "fill_form",
+        "target": "registration form",
+        "value": "{\"name\": \"Test User\", \"email\": \"testuser@example.com\", \"username\": \"testuser@example.com\", \"password\": \"StrongPassword@123\", \"confirm_password\": \"StrongPassword@123\"}",
+        "description": "Populate registration form fields using test email testuser@example.com"
+      },
+      {
+        "step_number": 4,
+        "action": "take_screenshot",
+        "target": "first_registration_filled",
+        "value": "",
+        "description": "Capture screenshot of populated first registration form"
+      },
+      {
+        "step_number": 5,
+        "action": "submit_form",
+        "target": "Register",
+        "value": "",
+        "description": "Submit the first registration"
+      },
+      {
+        "step_number": 6,
+        "action": "wait_for_transition",
+        "target": "",
+        "value": "2",
+        "description": "Wait for first registration response"
+      },
+      {
+        "step_number": 7,
+        "action": "read_visible_text",
+        "target": "body",
+        "value": "",
+        "description": "Verify first registration outcome from visible page state"
+      },
+      {
+        "step_number": 8,
+        "action": "take_screenshot",
+        "target": "first_registration_result",
+        "value": "",
+        "description": "Capture screenshot after first registration submission"
+      },
+      {
+        "step_number": 9,
+        "action": "open_url",
+        "target": "http://127.0.0.1:3000/register",
+        "value": "",
+        "description": "Navigate back to registration page for duplicate attempt"
+      },
+      {
+        "step_number": 10,
+        "action": "fill_form",
+        "target": "registration form",
+        "value": "{\"name\": \"Test User\", \"email\": \"testuser@example.com\", \"username\": \"testuser@example.com\", \"password\": \"StrongPassword@123\", \"confirm_password\": \"StrongPassword@123\"}",
+        "description": "Attempt second registration using the same email testuser@example.com"
+      },
+      {
+        "step_number": 11,
+        "action": "submit_form",
+        "target": "Register",
+        "value": "",
+        "description": "Submit the duplicate registration"
+      },
+      {
+        "step_number": 12,
+        "action": "wait_for_transition",
+        "target": "",
+        "value": "2",
+        "description": "Wait for duplicate registration response"
+      },
+      {
+        "step_number": 13,
+        "action": "check_validation_message",
+        "target": "already,exists,duplicate,registered,in use,taken",
+        "value": "",
+        "description": "Verify duplicate email rejection and meaningful validation error message"
+      },
+      {
+        "step_number": 14,
+        "action": "take_screenshot",
+        "target": "duplicate_registration_validation",
+        "value": "",
+        "description": "Capture screenshot of duplicate email validation error"
+      }
+    ],
+    "expected_outcomes": [
+      "First registration succeeds.",
+      "Second registration with the same email is rejected.",
+      "The application must prevent duplicate registrations and show a meaningful validation error."
+    ],
+    "validation_rules": [
+      "Duplicate submission must not succeed.",
+      "Visible error message must reference duplicate/existing email (not a generic 500 server error)."
+    ],
+    "cleanup_requirements": [
+      "Avoid reusing production user emails; use isolated test accounts."
+    ],
+    "planner_mode": "rule_based_fallback",
+    "planner_note": "Rule-based fallback planner used because no LLM_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY environment variable is configured. Supports common web testing patterns (duplicate registration, login validation, empty submission, logout) but cannot reason about arbitrary novel multi-page workflows like an LLM."
+  },
+  "execution_steps": [
+    {
+      "step_number": 1,
+      "action": "open_url",
+      "description": "Open registration page at http://127.0.0.1:3000/register",
+      "status": "Passed",
+      "duration": 0.801,
+      "details": "Opened http://127.0.0.1:3000/register (Title: 'Demo Store - Register')"
+    },
+    {
+      "step_number": 2,
+      "action": "inspect_page",
+      "description": "Inspect visible form fields and submit controls on the registration page",
+      "status": "Passed",
+      "duration": 0.768,
+      "details": "Discovered 4 visible form fields: ['name', 'email', 'password', 'confirm_password']"
+    },
+    {
+      "step_number": 3,
+      "action": "fill_form",
+      "description": "Populate registration form fields using test email testuser@example.com",
+      "status": "Passed",
+      "duration": 1.025,
+      "details": "Populated fields: ['name', 'email', 'password', 'confirm_password']"
+    },
+    {
+      "step_number": 4,
+      "action": "take_screenshot",
+      "description": "Capture screenshot of populated first registration form",
+      "status": "Passed",
+      "duration": 0.094,
+      "details": "Captured screenshot: first_registration_filled_163833_358484.png"
+    },
+    {
+      "step_number": 5,
+      "action": "submit_form",
+      "description": "Submit the first registration",
+      "status": "Passed",
+      "duration": 0.28,
+      "details": "Submitted form via 'Register'"
+    },
+    {
+      "step_number": 6,
+      "action": "wait_for_transition",
+      "description": "Wait for first registration response",
+      "status": "Passed",
+      "duration": 2.049,
+      "details": "Waited for transition; current URL is http://127.0.0.1:3000/register"
+    },
+    {
+      "step_number": 7,
+      "action": "read_visible_text",
+      "description": "Verify first registration outcome from visible page state",
+      "status": "Passed",
+      "duration": 0.031,
+      "details": "Read page text (143 chars)"
+    },
+    {
+      "step_number": 8,
+      "action": "take_screenshot",
+      "description": "Capture screenshot after first registration submission",
+      "status": "Passed",
+      "duration": 0.053,
+      "details": "Captured screenshot: first_registration_result_163835_897674.png"
+    },
+    {
+      "step_number": 9,
+      "action": "open_url",
+      "description": "Navigate back to registration page for duplicate attempt",
+      "status": "Passed",
+      "duration": 0.047,
+      "details": "Opened http://127.0.0.1:3000/register (Title: 'Demo Store - Register')"
+    },
+    {
+      "step_number": 10,
+      "action": "fill_form",
+      "description": "Attempt second registration using the same email testuser@example.com",
+      "status": "Passed",
+      "duration": 0.85,
+      "details": "Populated fields: ['name', 'email', 'password', 'confirm_password']"
+    },
+    {
+      "step_number": 11,
+      "action": "submit_form",
+      "description": "Submit the duplicate registration",
+      "status": "Passed",
+      "duration": 0.039,
+      "details": "Submitted form via 'Register'"
+    },
+    {
+      "step_number": 12,
+      "action": "wait_for_transition",
+      "description": "Wait for duplicate registration response",
+      "status": "Passed",
+      "duration": 2.07,
+      "details": "Waited for transition; current URL is http://127.0.0.1:3000/register"
+    },
+    {
+      "step_number": 13,
+      "action": "check_validation_message",
+      "description": "Verify duplicate email rejection and meaningful validation error message",
+      "status": "Passed",
+      "duration": 0.152,
+      "details": "Validated error message: 'An account with email 'testuser@example.com' is already registered. Duplicate registration is not allowed. | Please fill out this field.'"
+    },
+    {
+      "step_number": 14,
+      "action": "take_screenshot",
+      "description": "Capture screenshot of duplicate email validation error",
+      "status": "Passed",
+      "duration": 0.094,
+      "details": "Captured screenshot: duplicate_registration_validation_163839_145512.png"
+    }
+  ],
+  "assertion_results": [
+    {
+      "rule": "Validation message contains one of ['already', 'exists', 'duplicate', 'registered', 'in use', 'taken']",
+      "passed": true,
+      "evidence": "Observed validation/text: 'An account with email 'testuser@example.com' is already registered. Duplicate registration is not allowed. | Please fill out this field.'"
+    }
+  ],
+  "observed_elements": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "name",
+      "id": "name",
+      "label": "Full Name"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "name": "email",
+      "id": "email",
+      "label": "Email Address"
+    },
+    {
+      "tag": "input",
+      "type": "password",
+      "name": "password",
+      "id": "password",
+      "label": "Password"
+    },
+    {
+      "tag": "input",
+      "type": "password",
+      "name": "confirm_password",
+      "id": "confirm_password",
+      "label": "Confirm Password"
+    }
+  ],
+  "screenshots": [
+    {
+      "filename": "first_registration_filled_163833_358484.png",
+      "label": "first_registration_filled",
+      "step_number": 4,
+      "url": "/api/execution/exec_20261206_163829_ad8771/screenshots/first_registration_filled_163833_358484.png"
+    },
+    {
+      "filename": "first_registration_result_163835_897674.png",
+      "label": "first_registration_result",
+      "step_number": 8,
+      "url": "/api/execution/exec_20261206_163829_ad8771/screenshots/first_registration_result_163835_897674.png"
+    },
+    {
+      "filename": "duplicate_registration_validation_163839_145512.png",
+      "label": "duplicate_registration_validation",
+      "step_number": 14,
+      "url": "/api/execution/exec_20261206_163829_ad8771/screenshots/duplicate_registration_validation_163839_145512.png"
+    }
+  ],
+  "logs": [
+    {
+      "timestamp": "2026-12-06T11:08:29.018350+00:00",
+      "level": "INFO",
+      "step_number": null,
+      "message": "Starting browser session (headed=True)"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:30.716651+00:00",
+      "level": "SUCCESS",
+      "step_number": null,
+      "message": "Chrome WebDriver launched successfully"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:30.716792+00:00",
+      "level": "INFO",
+      "step_number": 1,
+      "message": "Step 1: Open registration page at http://127.0.0.1:3000/register"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:31.517762+00:00",
+      "level": "SUCCESS",
+      "step_number": 1,
+      "message": "Step 1 passed: Opened http://127.0.0.1:3000/register (Title: 'Demo Store - Register')"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:31.559249+00:00",
+      "level": "INFO",
+      "step_number": 2,
+      "message": "Step 2: Inspect visible form fields and submit controls on the registration page"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:32.327402+00:00",
+      "level": "SUCCESS",
+      "step_number": 2,
+      "message": "Step 2 passed: Discovered 4 visible form fields: ['name', 'email', 'password', 'confirm_password']"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:32.329488+00:00",
+      "level": "INFO",
+      "step_number": 3,
+      "message": "Step 3: Populate registration form fields using test email testuser@example.com"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:32.784862+00:00",
+      "level": "INFO",
+      "step_number": null,
+      "message": "Filled field 'name' with 'Test User'"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:33.199993+00:00",
+      "level": "INFO",
+      "step_number": null,
+      "message": "Filled field 'email' with 'testuser@example.com'"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:33.294052+00:00",
+      "level": "INFO",
+      "step_number": null,
+      "message": "Filled field 'password' with '********'"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:33.354021+00:00",
+      "level": "INFO",
+      "step_number": null,
+      "message": "Filled field 'confirm_password' with '********'"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:33.354358+00:00",
+      "level": "SUCCESS",
+      "step_number": 3,
+      "message": "Step 3 passed: Populated fields: ['name', 'email', 'password', 'confirm_password']"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:33.358319+00:00",
+      "level": "INFO",
+      "step_number": 4,
+      "message": "Step 4: Capture screenshot of populated first registration form"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:33.451890+00:00",
+      "level": "SUCCESS",
+      "step_number": 4,
+      "message": "Step 4 passed: Captured screenshot: first_registration_filled_163833_358484.png"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:33.496236+00:00",
+      "level": "INFO",
+      "step_number": 5,
+      "message": "Step 5: Submit the first registration"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:33.776083+00:00",
+      "level": "SUCCESS",
+      "step_number": 5,
+      "message": "Step 5 passed: Submitted form via 'Register'"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:33.803443+00:00",
+      "level": "INFO",
+      "step_number": 6,
+      "message": "Step 6: Wait for first registration response"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:35.852797+00:00",
+      "level": "SUCCESS",
+      "step_number": 6,
+      "message": "Step 6 passed: Waited for transition; current URL is http://127.0.0.1:3000/register"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:35.860382+00:00",
+      "level": "INFO",
+      "step_number": 7,
+      "message": "Step 7: Verify first registration outcome from visible page state"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:35.891810+00:00",
+      "level": "SUCCESS",
+      "step_number": 7,
+      "message": "Step 7 passed: Read page text (143 chars)"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:35.897583+00:00",
+      "level": "INFO",
+      "step_number": 8,
+      "message": "Step 8: Capture screenshot after first registration submission"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:35.950731+00:00",
+      "level": "SUCCESS",
+      "step_number": 8,
+      "message": "Step 8 passed: Captured screenshot: first_registration_result_163835_897674.png"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:35.954386+00:00",
+      "level": "INFO",
+      "step_number": 9,
+      "message": "Step 9: Navigate back to registration page for duplicate attempt"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:36.001485+00:00",
+      "level": "SUCCESS",
+      "step_number": 9,
+      "message": "Step 9 passed: Opened http://127.0.0.1:3000/register (Title: 'Demo Store - Register')"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:36.003414+00:00",
+      "level": "INFO",
+      "step_number": 10,
+      "message": "Step 10: Attempt second registration using the same email testuser@example.com"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:36.537162+00:00",
+      "level": "INFO",
+      "step_number": null,
+      "message": "Filled field 'name' with 'Test User'"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:36.745504+00:00",
+      "level": "INFO",
+      "step_number": null,
+      "message": "Filled field 'email' with 'testuser@example.com'"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:36.801467+00:00",
+      "level": "INFO",
+      "step_number": null,
+      "message": "Filled field 'password' with '********'"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:36.853694+00:00",
+      "level": "INFO",
+      "step_number": null,
+      "message": "Filled field 'confirm_password' with '********'"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:36.853813+00:00",
+      "level": "SUCCESS",
+      "step_number": 10,
+      "message": "Step 10 passed: Populated fields: ['name', 'email', 'password', 'confirm_password']"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:36.857832+00:00",
+      "level": "INFO",
+      "step_number": 11,
+      "message": "Step 11: Submit the duplicate registration"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:36.896577+00:00",
+      "level": "SUCCESS",
+      "step_number": 11,
+      "message": "Step 11 passed: Submitted form via 'Register'"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:36.898210+00:00",
+      "level": "INFO",
+      "step_number": 12,
+      "message": "Step 12: Wait for duplicate registration response"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:38.968121+00:00",
+      "level": "SUCCESS",
+      "step_number": 12,
+      "message": "Step 12 passed: Waited for transition; current URL is http://127.0.0.1:3000/register"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:38.977238+00:00",
+      "level": "INFO",
+      "step_number": 13,
+      "message": "Step 13: Verify duplicate email rejection and meaningful validation error message"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:39.129289+00:00",
+      "level": "SUCCESS",
+      "step_number": 13,
+      "message": "Step 13 passed: Validated error message: 'An account with email 'testuser@example.com' is already registered. Duplicate registration is not allowed. | Please fill out this field.'"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:39.145265+00:00",
+      "level": "INFO",
+      "step_number": 14,
+      "message": "Step 14: Capture screenshot of duplicate email validation error"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:39.239707+00:00",
+      "level": "SUCCESS",
+      "step_number": 14,
+      "message": "Step 14 passed: Captured screenshot: duplicate_registration_validation_163839_145512.png"
+    },
+    {
+      "timestamp": "2026-12-06T11:08:41.905420+00:00",
+      "level": "INFO",
+      "step_number": null,
+      "message": "Browser session closed"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "started_at": "2026-12-06T10:32:43.415845+00:00",
+  "finished_at": "2026-12-06T10:33:44.072879+00:00",
+  "exit_status": 0,
+  "tests": [
+    {
+      "nodeid": "tests/test_cart.py::test_tc06_add_product_to_cart_and_validate_count",
+      "test_id": "TC06",
+      "name": "test_tc06_add_product_to_cart_and_validate_count",
+      "description": "TC06: Add a product to the shopping cart and validate the cart badge count.",
+      "status": "Passed",
+      "duration": 0.285,
+      "error_message": "",
+      "screenshot": null
+    },
+    {
+      "nodeid": "tests/test_cart.py::test_tc07_remove_product_from_shopping_cart",
+      "test_id": "TC07",
+      "name": "test_tc07_remove_product_from_shopping_cart",
+      "description": "TC07: Remove an added product from the shopping cart.",
+      "status": "Passed",
+      "duration": 0.376,
+      "error_message": "",
+      "screenshot": null
+    },
+    {
+      "nodeid": "tests/test_cart.py::test_tc08_verify_selected_products_and_quantities_in_cart",
+      "test_id": "TC08",
+      "name": "test_tc08_verify_selected_products_and_quantities_in_cart",
+      "description": "TC08: Verify selected products and their quantities on the cart page.",
+      "status": "Passed",
+      "duration": 0.494,
+      "error_message": "",
+      "screenshot": null
+    },
+    {
+      "nodeid": "tests/test_checkout.py::test_tc09_proceed_to_checkout_with_valid_data",
+      "test_id": "TC09",
+      "name": "test_tc09_proceed_to_checkout_with_valid_data",
+      "description": "TC09: Proceed to checkout with valid external customer data.",
+      "status": "Passed",
+      "duration": 1.623,
+      "error_message": "",
+      "screenshot": null
+    },
+    {
+      "nodeid": "tests/test_checkout.py::test_tc10_checkout_validation_when_required_data_missing",
+      "test_id": "TC10",
+      "name": "test_tc10_checkout_validation_when_required_data_missing",
+      "description": "TC10: Validate checkout form error when required First Name is missing.",
+      "status": "Passed",
+      "duration": 1.082,
+      "error_message": "",
+      "screenshot": null
+    },
+    {
+      "nodeid": "tests/test_checkout.py::test_tc11_complete_checkout_and_verify_order_confirmation",
+      "test_id": "TC11",
+      "name": "test_tc11_complete_checkout_and_verify_order_confirmation",
+      "description": "TC11: Complete checkout and validate order confirmation heading and message.",
+      "status": "Passed",
+      "duration": 1.127,
+      "error_message": "",
+      "screenshot": null
+    },
+    {
+      "nodeid": "tests/test_login.py::test_tc01_login_with_valid_credentials",
+      "test_id": "TC01",
+      "name": "test_tc01_login_with_valid_credentials",
+      "description": "TC01: Login using valid credentials from external JSON data.",
+      "status": "Passed",
+      "duration": 0.224,
+      "error_message": "",
+      "screenshot": null
+    },
+    {
+      "nodeid": "tests/test_login.py::test_tc02_login_with_invalid_credentials",
+      "test_id": "TC02",
+      "name": "test_tc02_login_with_invalid_credentials",
+      "description": "TC02: Login using invalid credentials displays an error message.",
+      "status": "Passed",
+      "duration": 0.192,
+      "error_message": "",
+      "screenshot": null
+    },
+    {
+      "nodeid": "tests/test_login.py::test_tc03_login_with_empty_credentials",
+      "test_id": "TC03",
+      "name": "test_tc03_login_with_empty_credentials",
+      "description": "TC03: Login using empty credentials displays a required-username error.",
+      "status": "Passed",
+      "duration": 0.132,
+      "error_message": "",
+      "screenshot": null
+    },
+    {
+      "nodeid": "tests/test_login.py::test_tc12_logout_and_verify_login_page_navigation",
+      "test_id": "TC12",
+      "name": "test_tc12_logout_and_verify_login_page_navigation",
+      "description": "TC12: Logout from inventory page and verify navigation back to login page.",
+      "status": "Passed",
+      "duration": 0.832,
+      "error_message": "",
+      "screenshot": null
+    },
+    {
+      "nodeid": "tests/test_products.py::test_tc04_verify_navigation_to_products_page",
+      "test_id": "TC04",
+      "name": "test_tc04_verify_navigation_to_products_page",
+      "description": "TC04: Verify successful navigation to the products page after login.",
+      "status": "Passed",
+      "duration": 0.236,
+      "error_message": "",
+      "screenshot": null
+    },
+    {
+      "nodeid": "tests/test_products.py::test_tc05_sort_products_by_price_low_to_high",
+      "test_id": "TC05",
+      "name": "test_tc05_sort_products_by_price_low_to_high",
+      "description": "TC05: Sort products by price from low to high and validate ordering.",
+      "status": "Passed",
+      "duration": 0.297,
+      "error_message": "",
+      "screenshot": null
+    }
+  ]
+}

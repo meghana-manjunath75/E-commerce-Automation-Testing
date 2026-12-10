@@ -1,0 +1,297 @@
+{
+  "generated_at": "2026-12-06T11:34:56.919237+00:00",
+  "total": 12,
+  "passed": 10,
+  "failed": 0,
+  "error": 0,
+  "skipped": 2,
+  "total_duration": 98.217,
+  "test_cases": [
+    {
+      "test_case_id": "TC06",
+      "name": "test_tc06_add_product_to_cart_and_validate_count",
+      "description": "TC06: Add a product to the shopping cart and validate the cart badge count.",
+      "preconditions": "User on Products page with empty cart.",
+      "input_data": {
+        "product": "Sauce Labs Backpack"
+      },
+      "steps_executed": [
+        "Navigated to https://www.saucedemo.com/",
+        "Entered 'standard_user' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button",
+        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']"
+      ],
+      "expected_result": "Shopping cart badge count updates from 0 to 1.",
+      "actual_result": "Shopping cart badge count updates from 0 to 1.",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 7.413,
+      "screenshot_location": null,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": "TC07",
+      "name": "test_tc07_remove_product_from_shopping_cart",
+      "description": "TC07: Remove an added product from the shopping cart.",
+      "preconditions": "User added primary product to cart.",
+      "input_data": {
+        "product": "Sauce Labs Backpack"
+      },
+      "steps_executed": [
+        "Navigated to https://www.saucedemo.com/",
+        "Entered 'standard_user' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button",
+        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']",
+        "Clicked element [data-test='shopping-cart-link']",
+        "Clicked element [data-test='remove-sauce-labs-backpack']"
+      ],
+      "expected_result": "Cart becomes empty and badge count resets to 0.",
+      "actual_result": "Cart becomes empty and badge count resets to 0.",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 9.585,
+      "screenshot_location": null,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": "TC08",
+      "name": "test_tc08_verify_selected_products_and_quantities_in_cart",
+      "description": "TC08: Verify selected products and their quantities on the cart page.",
+      "preconditions": "Two products added to cart.",
+      "input_data": {
+        "products": [
+          "Sauce Labs Backpack",
+          "Sauce Labs Bike Light"
+        ],
+        "expected_qty": "1"
+      },
+      "steps_executed": [
+        "Navigated to https://www.saucedemo.com/",
+        "Entered 'standard_user' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button",
+        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']",
+        "Clicked element [data-test='add-to-cart-sauce-labs-bike-light']",
+        "Clicked element [data-test='shopping-cart-link']"
+      ],
+      "expected_result": "Both selected products and quantity '1' displayed on Cart page.",
+      "actual_result": "Both selected products and quantity '1' displayed on Cart page.",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 9.572,
+      "screenshot_location": null,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": "TC09",
+      "name": "test_tc09_proceed_to_checkout_with_valid_data",
+      "description": "TC09: Proceed to checkout with valid external customer data.",
+      "preconditions": "Product in cart and user on Checkout Step One.",
+      "input_data": {
+        "first_name": "Niveditha",
+        "last_name": "BN",
+        "postal_code": "560001"
+      },
+      "steps_executed": [
+        "Navigated to https://www.saucedemo.com/",
+        "Entered 'standard_user' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button",
+        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']",
+        "Clicked element [data-test='shopping-cart-link']",
+        "Clicked element [data-test='checkout']",
+        "Entered 'Niveditha' into [data-test='firstName']",
+        "Entered 'BN' into [data-test='lastName']",
+        "Entered '560001' into [data-test='postalCode']",
+        "Clicked element [data-test='continue']"
+      ],
+      "expected_result": "Advance to checkout-step-two.html ('Checkout: Overview').",
+      "actual_result": "Advance to checkout-step-two.html ('Checkout: Overview').",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 15.788,
+      "screenshot_location": null,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": "TC10",
+      "name": "test_tc10_checkout_validation_when_required_data_missing",
+      "description": "TC10: Validate checkout form error when required First Name is missing.",
+      "preconditions": "Product in cart and user on Checkout Step One.",
+      "input_data": {
+        "first_name": "",
+        "last_name": "BN",
+        "postal_code": "560001"
+      },
+      "steps_executed": [
+        "Navigated to https://www.saucedemo.com/",
+        "Entered 'standard_user' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button",
+        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']",
+        "Clicked element [data-test='shopping-cart-link']",
+        "Clicked element [data-test='checkout']",
+        "Entered '' into [data-test='firstName']",
+        "Entered 'BN' into [data-test='lastName']",
+        "Entered '560001' into [data-test='postalCode']",
+        "Clicked element [data-test='continue']"
+      ],
+      "expected_result": "Display validation error 'Error: First Name is required'.",
+      "actual_result": "Display validation error 'Error: First Name is required'.",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 14.707,
+      "screenshot_location": null,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": "TC11",
+      "name": "test_tc11_complete_checkout_and_verify_order_confirmation",
+      "description": "TC11: Complete checkout and validate order confirmation heading and message.",
+      "preconditions": "Valid checkout details submitted on Step One.",
+      "input_data": {
+        "first_name": "Niveditha",
+        "last_name": "BN",
+        "postal_code": "560001"
+      },
+      "steps_executed": [
+        "Navigated to https://www.saucedemo.com/",
+        "Entered 'standard_user' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button",
+        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']",
+        "Clicked element [data-test='shopping-cart-link']",
+        "Clicked element [data-test='checkout']",
+        "Entered 'Niveditha' into [data-test='firstName']",
+        "Entered 'BN' into [data-test='lastName']",
+        "Entered '560001' into [data-test='postalCode']",
+        "Clicked element [data-test='continue']",
+        "Clicked element [data-test='finish']"
+      ],
+      "expected_result": "Display 'Thank you for your order!' and 'Your order has been dispatched'.",
+      "actual_result": "Display 'Thank you for your order!' and 'Your order has been dispatched'.",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 16.853,
+      "screenshot_location": null,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": "TC01",
+      "name": "test_tc01_login_with_valid_credentials",
+      "description": "TC01: Login using valid credentials from external JSON data.",
+      "preconditions": "Browser opened at https://www.saucedemo.com/",
+      "input_data": {
+        "username": "standard_user",
+        "password": "********"
+      },
+      "steps_executed": [
+        "Navigated to https://www.saucedemo.com/",
+        "Entered 'standard_user' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button"
+      ],
+      "expected_result": "Navigate to inventory.html with heading 'Products'.",
+      "actual_result": "Navigate to inventory.html with heading 'Products'.",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 6.353,
+      "screenshot_location": null,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": "TC02",
+      "name": "test_tc02_login_with_invalid_credentials",
+      "description": "TC02: Login using invalid credentials displays an error message.",
+      "preconditions": "Browser opened at https://www.saucedemo.com/",
+      "input_data": {
+        "username": "invalid_user",
+        "password": "********"
+      },
+      "steps_executed": [
+        "Navigated to https://www.saucedemo.com/",
+        "Entered 'invalid_user' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button"
+      ],
+      "expected_result": "Display error containing 'Username and password do not match any user in this service'.",
+      "actual_result": "Display error containing 'Username and password do not match any user in this service'.",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 6.352,
+      "screenshot_location": null,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": "TC03",
+      "name": "test_tc03_login_with_empty_credentials",
+      "description": "TC03: Login using empty credentials displays a required-username error.",
+      "preconditions": "Browser opened at https://www.saucedemo.com/",
+      "input_data": {
+        "username": "",
+        "password": ""
+      },
+      "steps_executed": [
+        "Navigated to https://www.saucedemo.com/",
+        "Entered '' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button"
+      ],
+      "expected_result": "Display error containing 'Username is required'.",
+      "actual_result": "Display error containing 'Username is required'.",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 3.156,
+      "screenshot_location": null,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": "TC12",
+      "name": "test_tc12_logout_and_verify_login_page_navigation",
+      "description": "TC12: Logout from inventory page and verify navigation back to login page.",
+      "preconditions": "Valid user logged in on Products page.",
+      "input_data": {
+        "username": "standard_user"
+      },
+      "steps_executed": [
+        "Navigated to https://www.saucedemo.com/",
+        "Entered 'standard_user' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button",
+        "Clicked element react-burger-menu-btn",
+        "Clicked element logout_sidebar_link"
+      ],
+      "expected_result": "Return to login page with title 'Swag Labs' and visible Login button.",
+      "actual_result": "Return to login page with title 'Swag Labs' and visible Login button.",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 8.438,
+      "screenshot_location": null,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": "TC04",
+      "name": "test_tc04_verify_navigation_to_products_page",
+      "description": "TC04: Verify successful navigation to the products page after login.",
+      "preconditions": "Valid user logged in.",
+      "input_data": {
+        "username": "standard_user"
+      },
+      "steps_executed": [],
+      "expected_result": "Products page heading 'Products' and >0 items displayed.",
+      "actual_result": "",
+      "assertion_result": "",
+      "duration": 0.0,
+      "screenshot_location": null,
+      "status": "SKIPPED"
+    },
+    {
+      "test_case_id": "TC05",
+      "name": "test_tc05_sort_products_by_price_low_to_high",
+      "description": "TC05: Sort products by price from low to high and validate ordering.",
+      "preconditions": "User on Products page.",
+      "input_data": {
+        "sort_option": "Price (low to high)"
+      },
+      "steps_executed": [],
+      "expected_result": "Product prices sorted in ascending order (low to high).",
+      "actual_result": "",
+      "assertion_result": "",
+      "duration": 0.0,
+      "screenshot_location": null,
+      "status": "SKIPPED"
+    }
+  ]
+}

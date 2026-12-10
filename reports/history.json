@@ -1,0 +1,41 @@
+[
+  {
+    "run_id": "run_20261206_160524_a0ed9d",
+    "timestamp": "2026-12-06T10:35:24.930901+00:00",
+    "finished_at": "2026-12-06T10:35:28.081492+00:00",
+    "status": "Error",
+    "exit_code": 4,
+    "duration": 3.15,
+    "total": 12,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "report_available": false
+  },
+  {
+    "run_id": "run_20261206_160516_fb6036",
+    "timestamp": "2026-12-06T10:35:16.435442+00:00",
+    "finished_at": "2026-12-06T10:35:22.217217+00:00",
+    "status": "Error",
+    "exit_code": 4,
+    "duration": 5.78,
+    "total": 12,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "report_available": false
+  },
+  {
+    "run_id": "run_20261206_160241_ccd0db",
+    "timestamp": "2026-12-06T10:32:41.956451+00:00",
+    "finished_at": "2026-12-06T10:33:44.246423+00:00",
+    "status": "Completed",
+    "exit_code": 0,
+    "duration": 62.28,
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "report_available": true
+  }
+]

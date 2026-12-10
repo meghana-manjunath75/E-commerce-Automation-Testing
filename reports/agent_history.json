@@ -1,0 +1,38 @@
+[
+  {
+    "execution_id": "exec_20261206_164034_38bc8b",
+    "timestamp": "2026-12-06T11:10:34.791126+00:00",
+    "website_url": "http://127.0.0.1:3000/register",
+    "user_prompt": "Register a user using a valid email address. Attempt registration again using the same email address. Verify that duplicate registration is prevented and an appropriate error is displayed.",
+    "verdict": "PASS",
+    "duration": 9.53,
+    "screenshot_count": 3
+  },
+  {
+    "execution_id": "exec_20261206_163829_ad8771",
+    "timestamp": "2026-12-06T11:08:29.015029+00:00",
+    "website_url": "http://127.0.0.1:3000/register",
+    "user_prompt": "Register a new user using the email testuser@example.com. Then attempt to register again using the same email address. Verify that the application rejects the duplicate email and displays an appropriate error message.",
+    "verdict": "PASS",
+    "duration": 12.89,
+    "screenshot_count": 3
+  },
+  {
+    "execution_id": "exec_20261206_162622_b1fd0d",
+    "timestamp": "2026-12-06T10:56:22.797066+00:00",
+    "website_url": "http://127.0.0.1:3000/register",
+    "user_prompt": "Register a new user using the email testuser@example.com. Then attempt to register again using the same email address. Verify that the application rejects the duplicate email and displays an appropriate error message.",
+    "verdict": "PASS",
+    "duration": 14.42,
+    "screenshot_count": 3
+  },
+  {
+    "execution_id": "exec_20261206_160956_548556",
+    "timestamp": "2026-12-06T10:39:56.313898+00:00",
+    "website_url": "http://127.0.0.1:3000/register",
+    "user_prompt": "Register a new user using the email testuser@example.com. Then attempt to register again using the same email address. Verify that the application rejects the duplicate email and displays an appropriate error message.",
+    "verdict": "PASS",
+    "duration": 8.98,
+    "screenshot_count": 3
+  }
+]

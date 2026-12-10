@@ -1,0 +1,62 @@
+{
+  "base_url": "https://www.saucedemo.com/",
+  "browser": {
+    "name": "chrome",
+    "headless": true,
+    "window_width": 1920,
+    "window_height": 1080,
+    "explicit_wait_seconds": 10
+  },
+  "credentials": {
+    "valid": {
+      "username": "standard_user",
+      "password": "secret_sauce"
+    },
+    "invalid": {
+      "username": "invalid_user",
+      "password": "wrong_password"
+    },
+    "empty": {
+      "username": "",
+      "password": ""
+    }
+  },
+  "products": {
+    "primary_product": "Sauce Labs Backpack",
+    "secondary_product": "Sauce Labs Bike Light",
+    "expected_single_quantity": "1",
+    "sort_options": {
+      "price_low_to_high": "Price (low to high)"
+    }
+  },
+  "checkout": {
+    "valid": {
+      "first_name": "Niveditha",
+      "last_name": "BN",
+      "postal_code": "560001"
+    },
+    "missing_first_name": {
+      "first_name": "",
+      "last_name": "BN",
+      "postal_code": "560001"
+    }
+  },
+  "expected": {
+    "login_page_title": "Swag Labs",
+    "login_url_fragment": "saucedemo.com",
+    "inventory_url_fragment": "inventory.html",
+    "cart_url_fragment": "cart.html",
+    "checkout_step_one_url_fragment": "checkout-step-one.html",
+    "checkout_step_two_url_fragment": "checkout-step-two.html",
+    "checkout_complete_url_fragment": "checkout-complete.html",
+    "products_heading": "Products",
+    "cart_heading": "Your Cart",
+    "checkout_info_heading": "Checkout: Your Information",
+    "checkout_overview_heading": "Checkout: Overview",
+    "order_complete_heading": "Thank you for your order!",
+    "order_complete_message": "Your order has been dispatched",
+    "login_error_invalid": "Username and password do not match any user in this service",
+    "login_error_empty": "Username is required",
+    "checkout_error_first_name": "Error: First Name is required"
+  }
+}
