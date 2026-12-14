@@ -1,5 +1,41 @@
 [
   {
+    "execution_id": "exec_20261213_103835_5e348e",
+    "timestamp": "2026-12-13T05:08:35.733354+00:00",
+    "website_url": "http://127.0.0.1:3000/register",
+    "user_prompt": "Register a user using a valid email address. Attempt registration again using the same email address. Verify that duplicate registration is prevented and an appropriate error is displayed.",
+    "verdict": "PASS",
+    "duration": 18.06,
+    "screenshot_count": 3
+  },
+  {
+    "execution_id": "exec_20261212_015043_66a3f1",
+    "timestamp": "2026-12-11T20:20:43.185708+00:00",
+    "website_url": "http://127.0.0.1:3000/register",
+    "user_prompt": "Register a user using a valid email address. Attempt registration again using the same email address. Verify that duplicate registration is prevented and an appropriate error is displayed.",
+    "verdict": "BLOCKED",
+    "duration": 23.86,
+    "screenshot_count": 1
+  },
+  {
+    "execution_id": "exec_20261212_003128_02ff9e",
+    "timestamp": "2026-12-11T19:01:28.100337+00:00",
+    "website_url": "http://127.0.0.1:3000/register",
+    "user_prompt": "Register a user using a valid email address. Attempt registration again using the same email address. Verify that duplicate registration is prevented and an appropriate error is displayed.",
+    "verdict": "PASS",
+    "duration": 10.54,
+    "screenshot_count": 3
+  },
+  {
+    "execution_id": "exec_20261212_003050_e1fb70",
+    "timestamp": "2026-12-11T19:00:50.309220+00:00",
+    "website_url": "http://127.0.0.1:3000/register",
+    "user_prompt": "Register a user using a valid email address. Attempt registration again using the same email address. Verify that duplicate registration is prevented and an appropriate error is displayed.",
+    "verdict": "PASS",
+    "duration": 34.79,
+    "screenshot_count": 3
+  },
+  {
     "execution_id": "exec_20261206_164034_38bc8b",
     "timestamp": "2026-12-06T11:10:34.791126+00:00",
     "website_url": "http://127.0.0.1:3000/register",

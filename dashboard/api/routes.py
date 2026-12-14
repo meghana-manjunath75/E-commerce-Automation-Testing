@@ -19,7 +19,9 @@ router = APIRouter(prefix="/api", tags=["ai-testing-agent"])
 
 
 class RunTestsRequest(BaseModel):
-    headed: bool = False
+    headed: bool = True
+    nodeid: str | None = None
+    demo_mode: bool = False
 
 
 # --- AI Natural Language Testing Agent Endpoints ---
@@ -158,6 +160,9 @@ def get_project_info() -> dict:
         "test_runner": "Pytest + pytest-html",
         "browser": browser.get("name", "chrome").title(),
         "headless": browser.get("headless", True),
+        "window_width": browser.get("window_width"),
+        "window_height": browser.get("window_height"),
+        "explicit_wait_seconds": browser.get("explicit_wait_seconds"),
         "total_tests": len(cases),
         "is_running": run_manager.is_running(),
         "active_run_id": run_manager.get_active_run_id(),
@@ -172,11 +177,37 @@ def get_test_cases() -> dict:
 
 @router.post("/run-tests", status_code=202)
 def start_test_run(payload: RunTestsRequest | None = None) -> dict:
-    headed = payload.headed if payload else False
-    started, message, run_id = run_manager.start_run(headed=headed)
+    headed = payload.headed if payload else True
+    nodeid = payload.nodeid if payload else None
+    demo_mode = payload.demo_mode if payload else False
+    if demo_mode and nodeid:
+        raise HTTPException(status_code=400, detail="Continuous demo mode cannot run a single test case.")
+    started, message, run_id = run_manager.start_run(
+        headed=headed,
+        nodeid=nodeid,
+        demo_mode=demo_mode,
+    )
     if not started:
         raise HTTPException(status_code=409, detail=message)
     return {"run_id": run_id, "status": "Running", "message": message}
+
+
+@router.get("/test-runs/history")
+def get_test_run_history() -> dict:
+    return {"total_runs": len(run_manager.get_history()), "history": run_manager.get_history()}
+
+
+@router.get("/latest-results")
+def get_latest_results() -> dict:
+    from pathlib import Path
+
+    results_path = Path(__file__).resolve().parent.parent.parent / "test-results" / "latest.json"
+    if not results_path.exists():
+        return {"total": 0, "passed": 0, "failed": 0, "skipped": 0, "test_cases": []}
+    try:
+        return json.loads(results_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=500, detail="Latest JSON results are invalid.")
 
 
 @router.get("/test-runs/{run_id}")
@@ -195,3 +226,19 @@ def get_test_run_report(run_id: str, download: bool = Query(default=False)):
     if download:
         return FileResponse(path=report_path, media_type="text/html", filename=f"{run_id}_report.html")
     return FileResponse(path=report_path, media_type="text/html")
+
+
+@router.get("/test-runs/{run_id}/screenshots")
+def get_test_run_screenshots(run_id: str) -> dict:
+    screenshots = run_manager.get_screenshots(run_id)
+    if run_manager.get_run_status(run_id) is None:
+        raise HTTPException(status_code=404, detail=f"Test run '{run_id}' not found.")
+    return {"run_id": run_id, "screenshots": screenshots}
+
+
+@router.get("/test-runs/{run_id}/screenshots/{filename}")
+def get_test_run_screenshot(run_id: str, filename: str):
+    screenshot_path = run_manager.get_screenshot_file(run_id, filename)
+    if screenshot_path is None:
+        raise HTTPException(status_code=404, detail="Screenshot not found.")
+    return FileResponse(path=screenshot_path, media_type="image/png")

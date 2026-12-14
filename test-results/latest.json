@@ -1,297 +1,351 @@
 {
-  "generated_at": "2026-12-06T11:34:56.919237+00:00",
-  "total": 12,
-  "passed": 10,
+  "generated_at": "2026-12-14T10:51:10.750169+00:00",
+  "total": 13,
+  "passed": 13,
   "failed": 0,
   "error": 0,
-  "skipped": 2,
-  "total_duration": 98.217,
+  "skipped": 0,
+  "total_duration": 153.994,
   "test_cases": [
     {
       "test_case_id": "TC06",
       "name": "test_tc06_add_product_to_cart_and_validate_count",
-      "description": "TC06: Add a product to the shopping cart and validate the cart badge count.",
-      "preconditions": "User on Products page with empty cart.",
+      "description": "TC06: Add one product to the cart and verify the cart count.",
+      "preconditions": "Authenticated user on Products page with an empty cart.",
       "input_data": {
-        "product": "Sauce Labs Backpack"
+        "product": "Aster Everyday Backpack"
       },
       "steps_executed": [
-        "Navigated to https://www.saucedemo.com/",
+        "Navigated to http://127.0.0.1:3000/login",
         "Entered 'standard_user' into user-name",
         "Entered '********' into password",
         "Clicked element login-button",
-        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']"
+        "Clicked element [data-test='add-to-cart-aster-everyday-backpack']"
       ],
-      "expected_result": "Shopping cart badge count updates from 0 to 1.",
-      "actual_result": "Shopping cart badge count updates from 0 to 1.",
+      "expected_result": "Add the product and update the cart badge to 1.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/inventory.html (title: Shop all | Morrow Market).",
       "assertion_result": "PASS - All Selenium assertions succeeded",
-      "duration": 7.413,
+      "duration": 2.488,
       "screenshot_location": null,
       "status": "PASS"
     },
     {
       "test_case_id": "TC07",
-      "name": "test_tc07_remove_product_from_shopping_cart",
-      "description": "TC07: Remove an added product from the shopping cart.",
-      "preconditions": "User added primary product to cart.",
+      "name": "test_tc07_remove_product_from_cart",
+      "description": "TC07: Remove a cart product and verify it is no longer present.",
+      "preconditions": "Authenticated user has an empty cart.",
       "input_data": {
-        "product": "Sauce Labs Backpack"
+        "product": "Aster Everyday Backpack"
       },
       "steps_executed": [
-        "Navigated to https://www.saucedemo.com/",
+        "Navigated to http://127.0.0.1:3000/login",
         "Entered 'standard_user' into user-name",
         "Entered '********' into password",
         "Clicked element login-button",
-        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']",
+        "Clicked element [data-test='add-to-cart-aster-everyday-backpack']",
         "Clicked element [data-test='shopping-cart-link']",
-        "Clicked element [data-test='remove-sauce-labs-backpack']"
+        "Clicked element [data-test='remove-aster-everyday-backpack']"
       ],
-      "expected_result": "Cart becomes empty and badge count resets to 0.",
-      "actual_result": "Cart becomes empty and badge count resets to 0.",
+      "expected_result": "Remove the product and show the empty-cart state.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/cart.html (title: Your Cart | Morrow Market).",
       "assertion_result": "PASS - All Selenium assertions succeeded",
-      "duration": 9.585,
+      "duration": 7.361,
       "screenshot_location": null,
       "status": "PASS"
     },
     {
       "test_case_id": "TC08",
-      "name": "test_tc08_verify_selected_products_and_quantities_in_cart",
-      "description": "TC08: Verify selected products and their quantities on the cart page.",
-      "preconditions": "Two products added to cart.",
+      "name": "test_tc08_verify_selected_products_and_quantities",
+      "description": "TC08: Verify selected products and their quantities in the cart.",
+      "preconditions": "Authenticated user has an empty cart.",
       "input_data": {
         "products": [
-          "Sauce Labs Backpack",
-          "Sauce Labs Bike Light"
-        ],
-        "expected_qty": "1"
+          "Aster Everyday Backpack",
+          "Orbit Insulated Bottle"
+        ]
       },
       "steps_executed": [
-        "Navigated to https://www.saucedemo.com/",
+        "Navigated to http://127.0.0.1:3000/login",
         "Entered 'standard_user' into user-name",
         "Entered '********' into password",
         "Clicked element login-button",
-        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']",
-        "Clicked element [data-test='add-to-cart-sauce-labs-bike-light']",
+        "Clicked element [data-test='add-to-cart-aster-everyday-backpack']",
+        "Clicked element [data-test='add-to-cart-orbit-insulated-bottle']",
         "Clicked element [data-test='shopping-cart-link']"
       ],
-      "expected_result": "Both selected products and quantity '1' displayed on Cart page.",
-      "actual_result": "Both selected products and quantity '1' displayed on Cart page.",
+      "expected_result": "Both selected products appear at their expected quantities.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/cart.html (title: Your Cart | Morrow Market).",
       "assertion_result": "PASS - All Selenium assertions succeeded",
-      "duration": 9.572,
+      "duration": 7.546,
       "screenshot_location": null,
       "status": "PASS"
     },
     {
       "test_case_id": "TC09",
       "name": "test_tc09_proceed_to_checkout_with_valid_data",
-      "description": "TC09: Proceed to checkout with valid external customer data.",
-      "preconditions": "Product in cart and user on Checkout Step One.",
+      "description": "TC09: Submit valid customer data and reach checkout overview.",
+      "preconditions": "Authenticated user has a product in the cart.",
       "input_data": {
         "first_name": "Niveditha",
         "last_name": "BN",
-        "postal_code": "560001"
+        "address": "42 Morrow Lane",
+        "postal_code": "560001",
+        "city": "Bengaluru",
+        "email": "niveditha@example.com"
       },
       "steps_executed": [
-        "Navigated to https://www.saucedemo.com/",
+        "Navigated to http://127.0.0.1:3000/login",
         "Entered 'standard_user' into user-name",
         "Entered '********' into password",
         "Clicked element login-button",
-        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']",
+        "Clicked element [data-test='add-to-cart-aster-everyday-backpack']",
         "Clicked element [data-test='shopping-cart-link']",
         "Clicked element [data-test='checkout']",
         "Entered 'Niveditha' into [data-test='firstName']",
         "Entered 'BN' into [data-test='lastName']",
+        "Entered '42 Morrow Lane' into address",
         "Entered '560001' into [data-test='postalCode']",
+        "Entered 'Bengaluru' into city",
+        "Entered 'niveditha@example.com' into email",
         "Clicked element [data-test='continue']"
       ],
-      "expected_result": "Advance to checkout-step-two.html ('Checkout: Overview').",
-      "actual_result": "Advance to checkout-step-two.html ('Checkout: Overview').",
+      "expected_result": "Continue to 'Checkout: Overview'.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/checkout-step-two.html (title: Review order | Morrow Market).",
       "assertion_result": "PASS - All Selenium assertions succeeded",
-      "duration": 15.788,
+      "duration": 25.028,
       "screenshot_location": null,
       "status": "PASS"
     },
     {
       "test_case_id": "TC10",
-      "name": "test_tc10_checkout_validation_when_required_data_missing",
-      "description": "TC10: Validate checkout form error when required First Name is missing.",
-      "preconditions": "Product in cart and user on Checkout Step One.",
+      "name": "test_tc10_checkout_validation_when_required_data_is_missing",
+      "description": "TC10: Reject checkout when required customer data is missing.",
+      "preconditions": "Authenticated user has a product in the cart.",
       "input_data": {
         "first_name": "",
         "last_name": "BN",
-        "postal_code": "560001"
+        "address": "42 Morrow Lane",
+        "postal_code": "560001",
+        "city": "Bengaluru",
+        "email": "niveditha@example.com"
       },
       "steps_executed": [
-        "Navigated to https://www.saucedemo.com/",
+        "Navigated to http://127.0.0.1:3000/login",
         "Entered 'standard_user' into user-name",
         "Entered '********' into password",
         "Clicked element login-button",
-        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']",
+        "Clicked element [data-test='add-to-cart-aster-everyday-backpack']",
         "Clicked element [data-test='shopping-cart-link']",
         "Clicked element [data-test='checkout']",
         "Entered '' into [data-test='firstName']",
         "Entered 'BN' into [data-test='lastName']",
+        "Entered '42 Morrow Lane' into address",
         "Entered '560001' into [data-test='postalCode']",
+        "Entered 'Bengaluru' into city",
+        "Entered 'niveditha@example.com' into email",
         "Clicked element [data-test='continue']"
       ],
-      "expected_result": "Display validation error 'Error: First Name is required'.",
-      "actual_result": "Display validation error 'Error: First Name is required'.",
+      "expected_result": "Display checkout validation 'Error: First Name is required'.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/checkout-step-one.html (title: Delivery | Morrow Market).",
       "assertion_result": "PASS - All Selenium assertions succeeded",
-      "duration": 14.707,
+      "duration": 23.76,
       "screenshot_location": null,
       "status": "PASS"
     },
     {
       "test_case_id": "TC11",
       "name": "test_tc11_complete_checkout_and_verify_order_confirmation",
-      "description": "TC11: Complete checkout and validate order confirmation heading and message.",
-      "preconditions": "Valid checkout details submitted on Step One.",
+      "description": "TC11: Complete checkout and verify the order confirmation.",
+      "preconditions": "Valid checkout details and a product in the cart.",
       "input_data": {
         "first_name": "Niveditha",
         "last_name": "BN",
-        "postal_code": "560001"
+        "address": "42 Morrow Lane",
+        "postal_code": "560001",
+        "city": "Bengaluru",
+        "email": "niveditha@example.com"
       },
       "steps_executed": [
-        "Navigated to https://www.saucedemo.com/",
+        "Navigated to http://127.0.0.1:3000/login",
         "Entered 'standard_user' into user-name",
         "Entered '********' into password",
         "Clicked element login-button",
-        "Clicked element [data-test='add-to-cart-sauce-labs-backpack']",
+        "Clicked element [data-test='add-to-cart-aster-everyday-backpack']",
         "Clicked element [data-test='shopping-cart-link']",
         "Clicked element [data-test='checkout']",
         "Entered 'Niveditha' into [data-test='firstName']",
         "Entered 'BN' into [data-test='lastName']",
+        "Entered '42 Morrow Lane' into address",
         "Entered '560001' into [data-test='postalCode']",
+        "Entered 'Bengaluru' into city",
+        "Entered 'niveditha@example.com' into email",
         "Clicked element [data-test='continue']",
         "Clicked element [data-test='finish']"
       ],
       "expected_result": "Display 'Thank you for your order!' and 'Your order has been dispatched'.",
-      "actual_result": "Display 'Thank you for your order!' and 'Your order has been dispatched'.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/checkout-complete.html (title: Order complete | Morrow Market).",
       "assertion_result": "PASS - All Selenium assertions succeeded",
-      "duration": 16.853,
+      "duration": 27.23,
       "screenshot_location": null,
       "status": "PASS"
     },
     {
       "test_case_id": "TC01",
-      "name": "test_tc01_login_with_valid_credentials",
-      "description": "TC01: Login using valid credentials from external JSON data.",
-      "preconditions": "Browser opened at https://www.saucedemo.com/",
+      "name": "test_tc01_valid_user_login",
+      "description": "TC01: Sign in with valid external test credentials.",
+      "preconditions": "Browser opened at http://127.0.0.1:3000/login",
       "input_data": {
         "username": "standard_user",
         "password": "********"
       },
       "steps_executed": [
-        "Navigated to https://www.saucedemo.com/",
+        "Navigated to http://127.0.0.1:3000/login",
         "Entered 'standard_user' into user-name",
         "Entered '********' into password",
         "Clicked element login-button"
       ],
-      "expected_result": "Navigate to inventory.html with heading 'Products'.",
-      "actual_result": "Navigate to inventory.html with heading 'Products'.",
+      "expected_result": "Sign in and display the 'Products' catalogue.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/inventory.html (title: Shop all | Morrow Market).",
       "assertion_result": "PASS - All Selenium assertions succeeded",
-      "duration": 6.353,
+      "duration": 7.909,
       "screenshot_location": null,
       "status": "PASS"
     },
     {
       "test_case_id": "TC02",
-      "name": "test_tc02_login_with_invalid_credentials",
-      "description": "TC02: Login using invalid credentials displays an error message.",
-      "preconditions": "Browser opened at https://www.saucedemo.com/",
+      "name": "test_tc02_invalid_login_credentials",
+      "description": "TC02: Reject invalid external test credentials with a clear error.",
+      "preconditions": "Browser opened at http://127.0.0.1:3000/login",
       "input_data": {
         "username": "invalid_user",
         "password": "********"
       },
       "steps_executed": [
-        "Navigated to https://www.saucedemo.com/",
+        "Navigated to http://127.0.0.1:3000/login",
         "Entered 'invalid_user' into user-name",
         "Entered '********' into password",
         "Clicked element login-button"
       ],
-      "expected_result": "Display error containing 'Username and password do not match any user in this service'.",
-      "actual_result": "Display error containing 'Username and password do not match any user in this service'.",
+      "expected_result": "Reject credentials with 'Username and password do not match any user in this service'.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/login (title: Morrow Market | Sign in).",
       "assertion_result": "PASS - All Selenium assertions succeeded",
-      "duration": 6.352,
+      "duration": 8.014,
       "screenshot_location": null,
       "status": "PASS"
     },
     {
       "test_case_id": "TC03",
-      "name": "test_tc03_login_with_empty_credentials",
-      "description": "TC03: Login using empty credentials displays a required-username error.",
-      "preconditions": "Browser opened at https://www.saucedemo.com/",
+      "name": "test_tc03_empty_login_credentials",
+      "description": "TC03: Reject an empty sign-in form with the required-field message.",
+      "preconditions": "Browser opened at the sign-in page.",
       "input_data": {
         "username": "",
         "password": ""
       },
       "steps_executed": [
-        "Navigated to https://www.saucedemo.com/",
-        "Entered '' into user-name",
-        "Entered '********' into password",
+        "Navigated to http://127.0.0.1:3000/login",
         "Clicked element login-button"
       ],
-      "expected_result": "Display error containing 'Username is required'.",
-      "actual_result": "Display error containing 'Username is required'.",
+      "expected_result": "Reject empty credentials with 'Username is required'.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/login (title: Morrow Market | Sign in).",
       "assertion_result": "PASS - All Selenium assertions succeeded",
-      "duration": 3.156,
+      "duration": 2.448,
       "screenshot_location": null,
       "status": "PASS"
     },
     {
       "test_case_id": "TC12",
-      "name": "test_tc12_logout_and_verify_login_page_navigation",
-      "description": "TC12: Logout from inventory page and verify navigation back to login page.",
-      "preconditions": "Valid user logged in on Products page.",
-      "input_data": {
-        "username": "standard_user"
-      },
+      "name": "test_tc12_logout_and_verify_login_page",
+      "description": "TC12: Sign out and verify navigation back to the sign-in page.",
+      "preconditions": "User is signed in.",
+      "input_data": {},
       "steps_executed": [
-        "Navigated to https://www.saucedemo.com/",
+        "Navigated to http://127.0.0.1:3000/login",
         "Entered 'standard_user' into user-name",
         "Entered '********' into password",
         "Clicked element login-button",
         "Clicked element react-burger-menu-btn",
         "Clicked element logout_sidebar_link"
       ],
-      "expected_result": "Return to login page with title 'Swag Labs' and visible Login button.",
-      "actual_result": "Return to login page with title 'Swag Labs' and visible Login button.",
+      "expected_result": "Sign out and return to '/login'.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/login (title: Morrow Market | Sign in).",
       "assertion_result": "PASS - All Selenium assertions succeeded",
-      "duration": 8.438,
+      "duration": 3.645,
       "screenshot_location": null,
       "status": "PASS"
     },
     {
       "test_case_id": "TC04",
-      "name": "test_tc04_verify_navigation_to_products_page",
-      "description": "TC04: Verify successful navigation to the products page after login.",
-      "preconditions": "Valid user logged in.",
-      "input_data": {
-        "username": "standard_user"
-      },
-      "steps_executed": [],
-      "expected_result": "Products page heading 'Products' and >0 items displayed.",
-      "actual_result": "",
-      "assertion_result": "",
-      "duration": 0.0,
+      "name": "test_tc04_navigate_to_products_page",
+      "description": "TC04: Navigate to Products and verify the product catalogue is available.",
+      "preconditions": "User on Products page.",
+      "input_data": {},
+      "steps_executed": [
+        "Navigated to http://127.0.0.1:3000/login",
+        "Entered 'standard_user' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button"
+      ],
+      "expected_result": "Show the 'Products' catalogue.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/inventory.html (title: Shop all | Morrow Market).",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 0.087,
       "screenshot_location": null,
-      "status": "SKIPPED"
+      "status": "PASS"
     },
     {
       "test_case_id": "TC05",
       "name": "test_tc05_sort_products_by_price_low_to_high",
-      "description": "TC05: Sort products by price from low to high and validate ordering.",
+      "description": "TC05: Sort the product catalogue by ascending price.",
       "preconditions": "User on Products page.",
       "input_data": {
-        "sort_option": "Price (low to high)"
+        "sort": "Price: Low to High"
       },
-      "steps_executed": [],
-      "expected_result": "Product prices sorted in ascending order (low to high).",
-      "actual_result": "",
-      "assertion_result": "",
-      "duration": 0.0,
+      "steps_executed": [
+        "Navigated to http://127.0.0.1:3000/login",
+        "Entered 'standard_user' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button",
+        "Sorted products by 'Price: Low to High'",
+        "Clicked element .category-nav a[href='/inventory.html']"
+      ],
+      "expected_result": "The displayed product prices are in ascending order.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/inventory.html (title: Shop all | Morrow Market).",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 4.971,
       "screenshot_location": null,
-      "status": "SKIPPED"
+      "status": "PASS"
+    },
+    {
+      "test_case_id": "TC13",
+      "name": "test_tc13_new_user_registration",
+      "description": "TC13: Enforce required fields, register a unique user, and sign in successfully.",
+      "preconditions": "Browser opened at the account registration page.",
+      "input_data": {
+        "name": "VerityQA Demo Customer",
+        "email": "unique address generated per run",
+        "password": "********",
+        "confirm_password": "********"
+      },
+      "steps_executed": [
+        "Navigated to http://127.0.0.1:3000/login",
+        "Opened the customer registration page.",
+        "Entered 'VerityQA Demo Customer' into name",
+        "Entered 'verityqa.demo.5e30c190d835@example.com' into email",
+        "Entered '********' into register-password",
+        "Entered '********' into confirm_password",
+        "Clicked element form.auth-form button[type='submit']",
+        "Clicked element .account-link",
+        "Entered 'verityqa.demo.5e30c190d835@example.com' into user-name",
+        "Entered '********' into password",
+        "Clicked element login-button"
+      ],
+      "expected_result": "Register a unique account, show success, and sign in successfully.",
+      "actual_result": "All Selenium assertions passed. Browser: http://127.0.0.1:3000/inventory.html (title: Shop all | Morrow Market).",
+      "assertion_result": "PASS - All Selenium assertions succeeded",
+      "duration": 33.507,
+      "screenshot_location": null,
+      "status": "PASS"
     }
   ]
 }

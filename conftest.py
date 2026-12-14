@@ -6,11 +6,14 @@ import os
 from pathlib import Path
 import re
 import time
+import threading
 
 import pytest
 from selenium import webdriver
 from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
 
 from utils.config_reader import ConfigReader
 from utils.report_exporter import export_excel_workbook, export_latest_json
@@ -42,9 +45,42 @@ def _get_screenshots_dir() -> Path:
     return Path(path_str) if path_str else DEFAULT_SCREENSHOTS_DIR
 
 
+def _demo_settings(request: pytest.FixtureRequest, test_data: dict) -> dict[str, int]:
+    if not request.config.getoption("--demo"):
+        return {
+            "typing_ms": 0,
+            "action_pause_ms": 0,
+            "navigation_pause_ms": 0,
+            "result_hold_ms": 0,
+        }
+
+    defaults = test_data.get("demo_pacing", {})
+    options = {
+        "typing_ms": "typing-ms",
+        "action_pause_ms": "pause-ms",
+        "navigation_pause_ms": "page-pause-ms",
+        "result_hold_ms": "result-hold-ms",
+    }
+    configured = {}
+    for key, option in options.items():
+        value = request.config.getoption(f"--{option}")
+        configured[key] = int(defaults.get(key, 0) if value is None else value)
+    return configured
+
+
+def _record_dashboard_action(nodeid: str, action: str) -> None:
+    if _get_results_file() is None or nodeid not in _dashboard_state["tests"]:
+        return
+    _dashboard_state["tests"][nodeid]["current_action"] = action
+    _write_dashboard_state()
+
+
 def _extract_test_id(func_name: str) -> str:
-    match = re.search(r"tc(\d+)", func_name, re.IGNORECASE)
-    return f"TC{match.group(1).zfill(2)}" if match else func_name
+    match = re.search(r"(tc|shop)(\d+)", func_name, re.IGNORECASE)
+    if not match:
+        return func_name
+    prefix = "SHOP" if match.group(1).casefold() == "shop" else "TC"
+    return f"{prefix}{match.group(2).zfill(2)}"
 
 
 def _build_case_metadata(tc_id: str, data: dict) -> dict:
@@ -56,67 +92,140 @@ def _build_case_metadata(tc_id: str, data: dict) -> dict:
 
     mapping = {
         "TC01": {
-            "preconditions": f"Browser opened at {data.get('base_url')}",
+            "preconditions": f"Browser opened at {data.get('login_url', data.get('base_url'))}",
             "input_data": {"username": creds.get("valid", {}).get("username", ""), "password": "********"},
-            "expected_result": f"Navigate to {expected.get('inventory_url_fragment')} with heading '{expected.get('products_heading')}'.",
+            "expected_result": f"Sign in and display the '{expected.get('products_heading')}' catalogue.",
         },
         "TC02": {
-            "preconditions": f"Browser opened at {data.get('base_url')}",
+            "preconditions": f"Browser opened at {data.get('login_url', data.get('base_url'))}",
             "input_data": {"username": creds.get("invalid", {}).get("username", ""), "password": "********"},
-            "expected_result": f"Display error containing '{expected.get('login_error_invalid')}'.",
+            "expected_result": f"Reject credentials with '{expected.get('login_error_invalid')}'.",
         },
         "TC03": {
-            "preconditions": f"Browser opened at {data.get('base_url')}",
+            "preconditions": "Browser opened at the sign-in page.",
             "input_data": {"username": "", "password": ""},
-            "expected_result": f"Display error containing '{expected.get('login_error_empty')}'.",
+            "expected_result": f"Reject empty credentials with '{expected.get('login_error_empty')}'.",
         },
         "TC04": {
-            "preconditions": "Valid user logged in.",
-            "input_data": {"username": creds.get("valid", {}).get("username", "")},
-            "expected_result": f"Products page heading '{expected.get('products_heading')}' and >0 items displayed.",
+            "preconditions": "User on Products page.",
+            "input_data": {},
+            "expected_result": f"Show the '{expected.get('products_heading')}' catalogue.",
         },
         "TC05": {
             "preconditions": "User on Products page.",
-            "input_data": {"sort_option": products.get("sort_options", {}).get("price_low_to_high", "")},
-            "expected_result": "Product prices sorted in ascending order (low to high).",
+            "input_data": {"sort": products.get("sort_options", {}).get("price_low_to_high", "")},
+            "expected_result": "The displayed product prices are in ascending order.",
         },
         "TC06": {
-            "preconditions": "User on Products page with empty cart.",
+            "preconditions": "Authenticated user on Products page with an empty cart.",
             "input_data": {"product": products.get("primary_product", "")},
-            "expected_result": "Shopping cart badge count updates from 0 to 1.",
+            "expected_result": "Add the product and update the cart badge to 1.",
         },
         "TC07": {
-            "preconditions": "User added primary product to cart.",
+            "preconditions": "Authenticated user has an empty cart.",
             "input_data": {"product": products.get("primary_product", "")},
-            "expected_result": "Cart becomes empty and badge count resets to 0.",
+            "expected_result": "Remove the product and show the empty-cart state.",
         },
         "TC08": {
-            "preconditions": "Two products added to cart.",
+            "preconditions": "Authenticated user has an empty cart.",
             "input_data": {
-                "products": [products.get("primary_product", ""), products.get("secondary_product", "")],
-                "expected_qty": products.get("expected_single_quantity", "1"),
+                "products": [products.get("primary_product", ""), products.get("secondary_product", "")]
             },
-            "expected_result": "Both selected products and quantity '1' displayed on Cart page.",
+            "expected_result": "Both selected products appear at their expected quantities.",
         },
         "TC09": {
-            "preconditions": "Product in cart and user on Checkout Step One.",
+            "preconditions": "Authenticated user has a product in the cart.",
             "input_data": checkout.get("valid", {}),
-            "expected_result": f"Advance to {expected.get('checkout_step_two_url_fragment')} ('{expected.get('checkout_overview_heading')}').",
+            "expected_result": f"Continue to '{expected.get('checkout_overview_heading')}'.",
         },
         "TC10": {
-            "preconditions": "Product in cart and user on Checkout Step One.",
+            "preconditions": "Authenticated user has a product in the cart.",
             "input_data": checkout.get("missing_first_name", {}),
-            "expected_result": f"Display validation error '{expected.get('checkout_error_first_name')}'.",
+            "expected_result": f"Display checkout validation '{expected.get('checkout_error_first_name')}'.",
         },
         "TC11": {
-            "preconditions": "Valid checkout details submitted on Step One.",
+            "preconditions": "Valid checkout details and a product in the cart.",
             "input_data": checkout.get("valid", {}),
             "expected_result": f"Display '{expected.get('order_complete_heading')}' and '{expected.get('order_complete_message')}'.",
         },
         "TC12": {
-            "preconditions": "Valid user logged in on Products page.",
-            "input_data": {"username": creds.get("valid", {}).get("username", "")},
-            "expected_result": f"Return to login page with title '{expected.get('login_page_title')}' and visible Login button.",
+            "preconditions": "User is signed in.",
+            "input_data": {},
+            "expected_result": f"Sign out and return to '{expected.get('login_url_fragment')}'.",
+        },
+        "TC13": {
+            "preconditions": "Browser opened at the account registration page.",
+            "input_data": {
+                "name": data.get("registration", {}).get("name", ""),
+                "email": "unique address generated per run",
+                "password": "********",
+                "confirm_password": "********",
+            },
+            "expected_result": "Register a unique account, show success, and sign in successfully.",
+        },
+        "SHOP01": {
+            "preconditions": "Browser opened at the storefront homepage after logout.",
+            "input_data": {"username": creds.get("valid", {}).get("username", ""), "password": "********"},
+            "expected_result": "Browse the homepage and sign in once for the shopping journey.",
+        },
+        "SHOP02": {
+            "preconditions": "Shopping journey is signed in.",
+            "input_data": {},
+            "expected_result": f"Browse the '{expected.get('products_heading')}' catalogue.",
+        },
+        "SHOP03": {
+            "preconditions": "Shopping journey is signed in and on the catalogue.",
+            "input_data": {"query": products.get("search_term", "")},
+            "expected_result": "Display matching search results.",
+        },
+        "SHOP04": {
+            "preconditions": "Shopping journey is signed in and on the catalogue.",
+            "input_data": {
+                "category": products.get("filter_category", ""),
+                "maximum_price": products.get("filter_max_price", ""),
+                "sort": products.get("sort_options", {}).get("price_low_to_high", ""),
+            },
+            "expected_result": "Show filtered products in ascending price order.",
+        },
+        "SHOP05": {
+            "preconditions": "Shopping journey is signed in and on the catalogue.",
+            "input_data": {"product": products.get("primary_product", "")},
+            "expected_result": "Display product details and allow wishlist toggling.",
+        },
+        "SHOP06": {
+            "preconditions": "Shopping journey has an empty cart.",
+            "input_data": {"product": products.get("primary_product", "")},
+            "expected_result": "Add the first product and update the cart count.",
+        },
+        "SHOP07": {
+            "preconditions": "First product is in the shopping cart.",
+            "input_data": {"product": products.get("secondary_product", "")},
+            "expected_result": "Display both selected products and their quantities.",
+        },
+        "SHOP08": {
+            "preconditions": "Two products are in the shopping cart.",
+            "input_data": {"product": products.get("primary_product", ""), "quantity": 2},
+            "expected_result": "Update quantity and calculate cart totals correctly.",
+        },
+        "SHOP09": {
+            "preconditions": "Two products are in the shopping cart.",
+            "input_data": {"product": products.get("secondary_product", "")},
+            "expected_result": "Remove one product and verify the remaining cart totals.",
+        },
+        "SHOP10": {
+            "preconditions": "A product is in the shopping cart.",
+            "input_data": checkout.get("missing_first_name", {}),
+            "expected_result": "Show required-field validation during checkout.",
+        },
+        "SHOP11": {
+            "preconditions": "Checkout required-field validation has been demonstrated.",
+            "input_data": checkout.get("valid", {}),
+            "expected_result": f"Review the order at '{expected.get('checkout_overview_heading')}'.",
+        },
+        "SHOP12": {
+            "preconditions": "Valid checkout information and order review are complete.",
+            "input_data": {},
+            "expected_result": f"Display '{expected.get('order_complete_heading')}'.",
         },
     }
     return mapping.get(
@@ -141,13 +250,30 @@ def _write_dashboard_state() -> None:
         "exit_status": _dashboard_state["exit_status"],
         "tests": tests_list,
     }
-    tmp_path = results_file.with_suffix(".tmp")
-    tmp_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    os.replace(tmp_path, results_file)
+    tmp_path = results_file.with_name(
+        f"{results_file.stem}.{threading.get_ident()}.tmp"
+    )
+    content = json.dumps(payload, indent=2)
+    try:
+        tmp_path.write_text(content, encoding="utf-8")
+        for attempt in range(20):
+            try:
+                os.replace(tmp_path, results_file)
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.05)
+    finally:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except PermissionError:
+                pass
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    """Register custom CLI options for browser mode and slow visible demo pacing."""
+    """Register browser, continuous-demo, and presentation-pacing options."""
     parser.addoption(
         "--headed",
         action="store_true",
@@ -158,15 +284,29 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "--typing-ms",
         action="store",
         type=int,
-        default=0,
+        default=None,
         help="Delay in milliseconds between keystrokes during visible demo.",
     )
     parser.addoption(
         "--pause-ms",
         action="store",
         type=int,
-        default=0,
+        default=None,
         help="Delay in milliseconds after each browser action during visible demo.",
+    )
+    parser.addoption(
+        "--page-pause-ms",
+        action="store",
+        type=int,
+        default=None,
+        help="Additional delay after page navigation during demo mode.",
+    )
+    parser.addoption(
+        "--result-hold-ms",
+        action="store",
+        type=int,
+        default=None,
+        help="How long to hold each demo test result on screen.",
     )
     parser.addoption(
         "--hold-ms",
@@ -189,13 +329,14 @@ def test_data() -> dict:
     return ConfigReader.load_test_data()
 
 
-@pytest.fixture(scope="function")
-def driver(request: pytest.FixtureRequest, test_data: dict):
-    """Create a fresh Chrome WebDriver session per test and navigate to base_url."""
+@pytest.fixture(scope="session")
+def _chrome_session(request: pytest.FixtureRequest, test_data: dict):
+    """Keep one Chrome window open for the full suite and close it at teardown."""
     browser_cfg = test_data["browser"]
     use_headless = browser_cfg.get("headless", True) and not request.config.getoption("--headed")
 
     options = Options()
+    options.page_load_strategy = "none"
     if use_headless:
         options.add_argument("--headless=new")
     options.add_argument(
@@ -214,43 +355,124 @@ def driver(request: pytest.FixtureRequest, test_data: dict):
         },
     )
 
-    tc_id = _extract_test_id(request.node.name)
-    demo_verbose = bool(request.config.getoption("--demo"))
     hold_ms = int(request.config.getoption("--hold-ms"))
-
     web_driver = None
     try:
         web_driver = webdriver.Chrome(options=options)
-        web_driver._demo_config = {  # type: ignore[attr-defined]
-            "typing_ms": int(request.config.getoption("--typing-ms")),
-            "pause_ms": int(request.config.getoption("--pause-ms")),
-            "hold_ms": hold_ms,
-            "verbose": demo_verbose,
-            "test_case_id": tc_id,
-        }
-        web_driver._demo_steps = []  # type: ignore[attr-defined]
-
-        if demo_verbose:
-            print(f"\n[{tc_id}] Opening {test_data['base_url']}", flush=True)
-        web_driver.get(test_data["base_url"])
-        web_driver._demo_steps.append(f"Navigated to {test_data['base_url']}")  # type: ignore[attr-defined]
-
-        yield web_driver
     except WebDriverException as exc:
-        pytest.fail(f"Failed to start or navigate Chrome WebDriver: {exc}")
+        pytest.fail(f"Failed to start Chrome WebDriver: {exc}")
+
+    try:
+        yield web_driver
     finally:
         if web_driver is not None:
-            if request.node.nodeid in _session_records:
-                _session_records[request.node.nodeid]["steps_executed"] = list(
-                    getattr(web_driver, "_demo_steps", [])
-                )
             if hold_ms > 0:
                 time.sleep(hold_ms / 1000.0)
             web_driver.quit()
 
 
+@pytest.fixture(scope="function")
+def driver(request: pytest.FixtureRequest, test_data: dict, _chrome_session):
+    """Reset the shared browser to a clean demo-store login page before each case."""
+    tc_id = _extract_test_id(request.node.name)
+    demo_verbose = bool(request.config.getoption("--demo"))
+    web_driver = _chrome_session
+    pacing = _demo_settings(request, test_data)
+    web_driver._demo_config = {  # type: ignore[attr-defined]
+        **pacing,
+        "hold_ms": int(request.config.getoption("--hold-ms")),
+        "verbose": demo_verbose,
+        "test_case_id": tc_id,
+    }
+    web_driver._demo_action_callback = lambda action: _record_dashboard_action(
+        request.node.nodeid,
+        action,
+    )
+    web_driver._demo_steps = []  # type: ignore[attr-defined]
+    start_url = test_data.get("login_url", f"{test_data['base_url'].rstrip('/')}/login")
+
+    try:
+        if demo_verbose:
+            print(f"\n[{tc_id}] Opening {start_url}", flush=True)
+        _record_dashboard_action(request.node.nodeid, "Resetting browser session and opening sign-in.")
+        web_driver.delete_all_cookies()
+        web_driver.get(start_url)
+        WebDriverWait(
+            web_driver,
+            int(test_data["browser"]["explicit_wait_seconds"]),
+        ).until(lambda browser: browser.find_elements(By.ID, "login-button"))
+        web_driver._demo_steps.append(f"Navigated to {start_url}")  # type: ignore[attr-defined]
+    except WebDriverException as exc:
+        pytest.fail(f"Failed to reset or navigate Chrome WebDriver: {exc}")
+
+    try:
+        yield web_driver
+    finally:
+        if request.node.nodeid in _session_records:
+            _session_records[request.node.nodeid]["steps_executed"] = list(
+                getattr(web_driver, "_demo_steps", [])
+            )
+
+
+@pytest.fixture
+def authenticated_driver(driver, test_data: dict):
+    """Provide an isolated signed-in session for shopping-focused regression cases."""
+    from pages.login_page import LoginPage
+
+    login = LoginPage(driver, test_data["browser"]["explicit_wait_seconds"])
+    login.login(
+        test_data["credentials"]["valid"]["username"],
+        test_data["credentials"]["valid"]["password"],
+    )
+    login.wait.until(
+        lambda web_driver: test_data["expected"]["inventory_url_fragment"]
+        in web_driver.current_url
+    )
+    return driver
+
+
+@pytest.fixture
+def demo_driver(request: pytest.FixtureRequest, test_data: dict, _chrome_session):
+    """Reuse one headed browser and one authenticated storefront session across demo steps."""
+    web_driver = _chrome_session
+    demo_verbose = bool(request.config.getoption("--demo"))
+    pacing = _demo_settings(request, test_data)
+    web_driver._demo_config = {  # type: ignore[attr-defined]
+        **pacing,
+        "verbose": demo_verbose,
+        "continuous_demo": True,
+        "test_case_id": _extract_test_id(request.node.name),
+    }
+    web_driver._demo_action_callback = lambda action: _record_dashboard_action(
+        request.node.nodeid,
+        action,
+    )
+    web_driver._demo_steps = []  # type: ignore[attr-defined]
+    _record_dashboard_action(request.node.nodeid, f"Starting {request.node.name}.")
+
+    if not getattr(web_driver, "_demo_initialized", False):
+        try:
+            web_driver.delete_all_cookies()
+            web_driver.get(test_data["base_url"])
+            web_driver._demo_initialized = True  # type: ignore[attr-defined]
+            _record_dashboard_action(request.node.nodeid, "Opened Morrow Market storefront.")
+            navigation_pause = pacing["navigation_pause_ms"]
+            if navigation_pause:
+                time.sleep(navigation_pause / 1000.0)
+        except WebDriverException as exc:
+            pytest.fail(f"Failed to open the demo storefront in Chrome: {exc}")
+
+    return web_driver
+
+
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Initialize structured test records for JSON/Excel export and dashboard live view."""
+    if items and not items[0].config.getoption("--demo"):
+        items.sort(
+            key=lambda item: int(
+                re.search(r"tc(\d+)", item.name, re.IGNORECASE).group(1)
+            )
+        )
     data = ConfigReader.load_test_data()
     _session_records.clear()
     _session_order.clear()
@@ -294,10 +516,14 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
             "nodeid": item.nodeid,
             "test_id": _extract_test_id(item.name),
             "name": item.name,
+            "module": item.nodeid.split("::", 1)[0],
             "description": doc,
             "status": "Pending",
             "duration": 0.0,
+            "current_action": "",
             "error_message": "",
+            "expected_result": _session_records[item.nodeid]["expected_result"],
+            "actual_result": "",
             "screenshot": None,
         }
     _write_dashboard_state()
@@ -309,6 +535,7 @@ def pytest_runtest_logstart(nodeid: str, location: tuple[str, int | None, str]) 
         return
     if nodeid in _dashboard_state["tests"]:
         _dashboard_state["tests"][nodeid]["status"] = "Running"
+        _dashboard_state["tests"][nodeid]["current_action"] = "Starting test setup."
         _write_dashboard_state()
 
 
@@ -321,7 +548,7 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
     screenshot_path_str = None
     screenshot_filename = None
     if report.when in ("setup", "call") and report.failed:
-        web_driver = item.funcargs.get("driver")
+        web_driver = item.funcargs.get("driver") or item.funcargs.get("demo_driver")
         if web_driver is not None:
             screenshots_dir = _get_screenshots_dir()
             screenshots_dir.mkdir(parents=True, exist_ok=True)
@@ -356,6 +583,16 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
                 rec["status"] = "SKIPPED"
                 rec["actual_result"] = str(report.longrepr)
                 rec["assertion_result"] = "SKIPPED"
+            if report.passed:
+                test_driver = item.funcargs.get("driver") or item.funcargs.get("demo_driver")
+                if test_driver is not None:
+                    rec["actual_result"] = (
+                        "All Selenium assertions passed. "
+                        f"Browser: {test_driver.current_url} "
+                        f"(title: {test_driver.title})."
+                    )
+                else:
+                    rec["actual_result"] = "All Selenium assertions passed."
             if screenshot_path_str:
                 rec["screenshot_location"] = screenshot_path_str
 
@@ -374,9 +611,26 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
                 entry["status"] = "Skipped"
                 entry["error_message"] = str(report.longrepr)
             entry["duration"] = round(float(entry["duration"]) + float(report.duration), 3)
+            session_record = _session_records.get(item.nodeid, {})
+            entry["expected_result"] = session_record.get("expected_result", "")
+            entry["actual_result"] = session_record.get("actual_result", "")
+            entry["current_action"] = (
+                "Test step passed."
+                if report.passed
+                else "Test step skipped."
+                if report.skipped
+                else "Test step failed."
+            )
             if screenshot_filename:
                 entry["screenshot"] = screenshot_filename
             _write_dashboard_state()
+
+    if report.when == "call" and item.config.getoption("--demo"):
+        test_driver = item.funcargs.get("driver") or item.funcargs.get("demo_driver")
+        demo_config = getattr(test_driver, "_demo_config", {})
+        result_hold_ms = int(demo_config.get("result_hold_ms", 0))
+        if result_hold_ms:
+            time.sleep(result_hold_ms / 1000.0)
 
 
 def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:

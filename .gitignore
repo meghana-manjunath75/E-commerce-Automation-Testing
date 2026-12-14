@@ -17,4 +17,8 @@ env/
 
 # Environment variables
 .env
-
+reports/server_logs/
+reports/agent_runs/
+reports/runs/
+screenshots/agent/
+screenshots/runs/

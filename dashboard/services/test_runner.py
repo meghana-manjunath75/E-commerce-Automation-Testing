@@ -36,7 +36,12 @@ class TestRunManager:
         with self._lock:
             return self._active_run_id
 
-    def start_run(self, headed: bool = False) -> tuple[bool, str, str | None]:
+    def start_run(
+        self,
+        headed: bool = True,
+        nodeid: str | None = None,
+        demo_mode: bool = False,
+    ) -> tuple[bool, str, str | None]:
         """Start the predefined pytest suite in a background thread.
 
         Returns:
@@ -53,15 +58,19 @@ class TestRunManager:
             run_report_dir.mkdir(parents=True, exist_ok=True)
             run_screenshots_dir.mkdir(parents=True, exist_ok=True)
 
-            discovered = discover_test_cases()
+            discovered = discover_test_cases(demo_mode=demo_mode)
+            if nodeid:
+                discovered = [tc for tc in discovered if tc["nodeid"] == nodeid]
             initial_tests = [
                 {
                     "nodeid": tc["nodeid"],
                     "test_id": tc["test_id"],
                     "name": tc["name"],
+                    "module": tc["module"],
                     "description": tc["description"],
                     "status": "Pending",
                     "duration": 0.0,
+                    "current_action": "",
                     "error_message": "",
                     "screenshot": None,
                 }
@@ -71,6 +80,7 @@ class TestRunManager:
             self._runs[run_id] = {
                 "run_id": run_id,
                 "status": "Running",
+                "demo_mode": demo_mode,
                 "started_at": datetime.now(timezone.utc).isoformat(),
                 "finished_at": None,
                 "duration": 0.0,
@@ -84,13 +94,19 @@ class TestRunManager:
 
         thread = threading.Thread(
             target=self._execute_pytest,
-            args=(run_id, headed),
+            args=(run_id, headed or demo_mode, nodeid, demo_mode),
             daemon=True,
         )
         thread.start()
         return True, "Test execution started.", run_id
 
-    def _execute_pytest(self, run_id: str, headed: bool) -> None:
+    def _execute_pytest(
+        self,
+        run_id: str,
+        headed: bool,
+        nodeid: str | None = None,
+        demo_mode: bool = False,
+    ) -> None:
         run_info = self._runs[run_id]
         results_file = Path(run_info["results_file"])
         report_file = Path(run_info["report_path"])
@@ -110,6 +126,11 @@ class TestRunManager:
         ]
         if headed:
             cmd.append("--headed")
+        if demo_mode:
+            cmd.append("--demo")
+            cmd.append("demo_mode/test_journey.py")
+        elif nodeid:
+            cmd.append(nodeid)
 
         start_monotonic = time.monotonic()
         exit_code = -1
@@ -217,6 +238,7 @@ class TestRunManager:
                 return {
                     "run_id": run_id,
                     "status": run_info["status"],
+                    "demo_mode": run_info.get("demo_mode", False),
                     "started_at": run_info["started_at"],
                     "finished_at": run_info["finished_at"],
                     "duration": elapsed,
@@ -244,6 +266,7 @@ class TestRunManager:
         return {
             "run_id": run_id,
             "status": "Completed",
+            "demo_mode": False,
             "started_at": started_at,
             "finished_at": finished_at,
             "duration": duration,

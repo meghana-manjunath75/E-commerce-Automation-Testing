@@ -1,4 +1,4 @@
-"""Page Object for the SauceDemo Login page."""
+"""Page Object for the Morrow Market demo-store sign-in page."""
 
 from selenium.webdriver.common.by import By
 
@@ -6,13 +6,14 @@ from pages.base_page import BasePage
 
 
 class LoginPage(BasePage):
-    """Encapsulates locators and actions for https://www.saucedemo.com/."""
+    """Encapsulates stable sign-in locators and actions for the local storefront."""
 
     USERNAME_INPUT = (By.ID, "user-name")
     PASSWORD_INPUT = (By.ID, "password")
     LOGIN_BUTTON = (By.ID, "login-button")
     ERROR_MESSAGE = (By.CSS_SELECTOR, "[data-test='error']")
     LOGIN_LOGO = (By.CLASS_NAME, "login_logo")
+    HOME_ACCOUNT_LINK = (By.CSS_SELECTOR, ".account-link")
 
     def enter_username(self, username: str) -> None:
         """Enter the username into the login form."""
@@ -31,6 +32,11 @@ class LoginPage(BasePage):
         self.enter_username(username)
         self.enter_password(password)
         self.click_login()
+
+    def open_from_homepage(self) -> None:
+        """Open sign-in from the storefront homepage account link."""
+        self.click(self.HOME_ACCOUNT_LINK)
+        self.wait.until(lambda driver: driver.current_url.endswith("/login"))
 
     def get_error_message(self) -> str:
         """Return the displayed login error text."""

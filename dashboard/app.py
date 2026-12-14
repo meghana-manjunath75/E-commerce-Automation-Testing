@@ -19,6 +19,8 @@ app = FastAPI(
 )
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+app.mount("/reports", StaticFiles(directory=str(DASHBOARD_DIR.parent / "reports")), name="reports")
+app.mount("/test-results", StaticFiles(directory=str(DASHBOARD_DIR.parent / "test-results")), name="test-results")
 app.include_router(api_router)
 
 

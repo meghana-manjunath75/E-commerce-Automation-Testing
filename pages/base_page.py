@@ -27,13 +27,16 @@ class BasePage:
         steps = getattr(self.driver, "_demo_steps", None)
         if isinstance(steps, list):
             steps.append(message)
+        callback = getattr(self.driver, "_demo_action_callback", None)
+        if callable(callback):
+            callback(message)
         cfg = self._demo_cfg()
         if cfg.get("verbose"):
             tc_id = cfg.get("test_case_id", "TEST")
             print(f"  [{tc_id}] {message}", flush=True)
 
-    def _pause_if_demo(self) -> None:
-        pause_ms = int(self._demo_cfg().get("pause_ms", 0))
+    def _pause_if_demo(self, pause_key: str = "action_pause_ms") -> None:
+        pause_ms = int(self._demo_cfg().get(pause_key, 0))
         if pause_ms > 0:
             time.sleep(pause_ms / 1000.0)
 
@@ -46,10 +49,21 @@ class BasePage:
         return self.wait.until(EC.element_to_be_clickable(locator))
 
     def click(self, locator: tuple[str, str]) -> None:
-        """Wait for an element to be clickable and click it."""
+        """Scroll a clickable element into view and click it."""
+        element = self.wait_for_clickable(locator)
+        navigates = self.driver.execute_script(
+            "return arguments[0].tagName === 'A' || Boolean(arguments[0].form);",
+            element,
+        )
+        self.driver.execute_script(
+            "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});",
+            element,
+        )
         self.wait_for_clickable(locator).click()
         self._record_step(f"Clicked element {locator[1]}")
         self._pause_if_demo()
+        if navigates:
+            self._pause_if_demo("navigation_pause_ms")
 
     def type_text(self, locator: tuple[str, str], text: str) -> None:
         """Clear an input field and enter the given text."""

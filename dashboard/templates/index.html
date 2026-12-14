@@ -3,435 +3,186 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VerityQA — AI Web Testing Platform</title>
+  <title>VerityQA — Intelligent Testing Platform</title>
+  <meta name="theme-color" content="#f7f8fa" />
   <link rel="stylesheet" href="/static/css/styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-top">
+      <div>
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-              <path d="M2 17l10 5 10-5"/>
-              <path d="M2 12l10 5 10-5"/>
-            </svg>
+            <svg viewBox="0 0 24 24"><path d="M12 3 4.5 7.1v9L12 20.5l7.5-4.4v-9L12 3Z"/><path d="m8.5 11.9 2.2 2.2 4.8-5"/></svg>
           </div>
-          <div>
-            <div class="brand-name">VerityQA</div>
-            <div class="brand-tag">Selenium Automation</div>
+          <div class="brand-copy">
+            <strong>VERITYQA</strong>
+            <span>Intelligent testing</span>
           </div>
+          <button class="sidebar-collapse" id="sidebarCollapse" type="button" aria-label="Collapse sidebar">
+            <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
         </div>
 
-        <nav class="nav-list" aria-label="Workspace Navigation">
-          <button class="nav-item active" data-section="overview" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-            <span>Overview</span>
+        <nav class="nav-list" aria-label="Primary navigation">
+          <div class="nav-label">Workspace</div>
+          <button class="nav-item active" data-section="overview" type="button" title="Overview">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span>
           </button>
-          <button class="nav-item" data-section="runner" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            <span>Test Runner</span>
+          <button class="nav-item" data-section="agent" type="button" title="AI Testing Agent">
+            <svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><path d="M9.5 12h5M12 9.5v5"/></svg><span>AI Testing Agent</span><span class="nav-badge">AI</span>
           </button>
-          <button class="nav-item" data-section="test-cases" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            <span>Test Cases</span>
+          <button class="nav-item" data-section="runner" type="button" title="Test Runner">
+            <svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Test Runner</span>
           </button>
-          <button class="nav-item" data-section="history" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span>Execution History</span>
+          <button class="nav-item" data-section="test-cases" type="button" title="Test Cases">
+            <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Test Cases</span>
           </button>
-          <button class="nav-item" data-section="reports" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span>Reports</span>
+          <button class="nav-item" data-section="history" type="button" title="Execution History">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Execution History</span>
           </button>
-          <button class="nav-item" data-section="settings" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span>Settings</span>
+          <button class="nav-item" data-section="reports" type="button" title="Reports">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 14h8M8 18h5"/></svg><span>Reports</span>
+          </button>
+          <div class="nav-label nav-label-second">Management</div>
+          <button class="nav-item" data-section="settings" type="button" title="Settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.7v-.1A1.7 1.7 0 0 0 8.4 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.7-1H3v-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.7V3h4v.1A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.7 1h.1v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg><span>Settings</span>
           </button>
         </nav>
       </div>
 
       <div class="sidebar-footer">
-        <div class="planner-chip">
-          <span class="pulse-dot" id="plannerDot"></span>
-          <span id="plannerModeLabel">Connecting...</span>
-        </div>
+        <div class="engine-status"><span class="status-dot" id="engineDot"></span><div><strong id="engineLabel">Connecting</strong><span>Automation engine</span></div></div>
       </div>
     </aside>
 
-    <!-- Main Workspace -->
     <div class="workspace">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle Menu">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <button class="icon-btn mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
-          <div>
-            <h1 id="headerTitle">Overview</h1>
-            <p class="header-sub" id="headerTarget">Target: Loading...</p>
-          </div>
+          <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="headerTitle">Overview</strong></div>
+          <button class="mobile-runner-link" data-goto="runner" type="button">Test Runner <span>→</span></button>
         </div>
         <div class="topbar-right">
-          <span class="status-pill status-neutral" id="globalStatusPill">Idle</span>
-          <button class="btn btn-primary" id="quickRunBtn" type="button">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            <span>Run Test</span>
+          <button class="project-select" type="button" id="projectSelect"><span class="project-dot"></span><span id="topProjectName">E-Commerce Suite</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
+          <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+            <svg class="theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
           </button>
+          <button class="icon-btn notification-btn" type="button" aria-label="Notifications" id="notificationBtn">
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span></span>
+          </button>
+          <button class="profile-btn" type="button" id="profileBtn" aria-label="User profile"><span>QA</span><div><strong>QA Engineer</strong><small>Workspace admin</small></div></button>
         </div>
       </header>
 
       <main class="content-area">
-        <!-- SECTION: Overview -->
         <section id="section-overview" class="view-section active">
+          <div class="page-heading">
+            <div><p class="eyebrow">WORKSPACE OVERVIEW</p><h1 id="overviewGreeting">Good evening, welcome to VerityQA</h1><p>Monitor testing activity, execution performance, and application quality.</p></div>
+            <button class="btn btn-primary" data-goto="runner" type="button"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>Run test suite</button>
+          </div>
+
           <div class="kpi-grid">
-            <div class="kpi-card">
-              <div class="kpi-label">Pytest Suite Cases</div>
-              <div class="kpi-value" id="kpiTotalCases">-</div>
-              <div class="kpi-meta">Discovered in <code>tests/</code></div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">AI Agent Runs</div>
-              <div class="kpi-value" id="kpiAgentRuns">0</div>
-              <div class="kpi-meta">Persisted executions</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Last Agent Verdict</div>
-              <div class="kpi-value" id="kpiLastVerdict">-</div>
-              <div class="kpi-meta" id="kpiLastDuration">No runs yet</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Browser Engine</div>
-              <div class="kpi-value" id="kpiBrowser">Chrome</div>
-              <div class="kpi-meta" id="kpiBrowserMode">Selenium WebDriver</div>
-            </div>
+            <article class="kpi-card"><div class="kpi-top"><span>Total test cases</span><span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span></div><strong id="kpiTotal">-</strong><small id="kpiTotalMeta">Discovered from source</small></article>
+            <article class="kpi-card"><div class="kpi-top"><span>Passed tests</span><span class="kpi-icon success"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span></div><strong id="kpiPassed">-</strong><small id="kpiPassedMeta">Latest suite result</small></article>
+            <article class="kpi-card"><div class="kpi-top"><span>Failed tests</span><span class="kpi-icon failure"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div><strong id="kpiFailed">-</strong><small id="kpiFailedMeta">Latest suite result</small></article>
+            <article class="kpi-card"><div class="kpi-top"><span>Success rate</span><span class="kpi-icon warning"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-4 3 3 5-7"/></svg></span></div><strong id="kpiRate">-</strong><small id="kpiRateMeta">Pass percentage</small></article>
           </div>
 
-          <div class="two-col">
-            <div class="panel">
-              <div class="panel-header">
-                <h2>Project Configuration</h2>
-                <button class="btn btn-ghost btn-sm" data-goto="runner" type="button">Open Test Runner &rarr;</button>
-              </div>
-              <dl class="meta-list">
-                <div><dt>Project Name</dt><dd id="metaProjectName">-</dd></div>
-                <div><dt>E-Commerce Target</dt><dd id="metaTargetUrl" class="mono">-</dd></div>
-                <div><dt>Framework</dt><dd id="metaFramework">-</dd></div>
-                <div><dt>Test Runner</dt><dd id="metaRunner">-</dd></div>
-                <div><dt>Planner Mode</dt><dd id="metaPlannerMode">-</dd></div>
-              </dl>
-            </div>
-
-            <div class="panel">
-              <div class="panel-header">
-                <h2>Recent AI Executions</h2>
-                <button class="btn btn-ghost btn-sm" data-goto="history" type="button">View all &rarr;</button>
-              </div>
-              <div id="overviewHistoryList" class="mini-list">
-                <div class="empty-state">No executions recorded yet.</div>
-              </div>
-            </div>
+          <div class="overview-grid">
+            <article class="panel trend-panel">
+              <div class="panel-header"><div><h2>Execution performance</h2><p>Recent suite and agent activity</p></div><div class="legend"><span><i class="legend-pass"></i>Passed</span><span><i class="legend-fail"></i>Failed</span></div></div>
+              <div class="chart-wrap" id="trendChart"><div class="chart-empty"><span></span><p>Loading execution trends</p></div></div>
+            </article>
+            <article class="panel health-panel">
+              <div class="panel-header"><div><h2>Project health</h2><p>Current regression status</p></div><span class="status-pill status-neutral" id="healthStatus">Checking</span></div>
+              <div class="health-ring" id="healthRing"><div><strong id="healthRate">-</strong><span>success</span></div></div>
+              <div class="health-metrics"><div><span>Passed</span><strong id="healthPassed">-</strong></div><div><span>Failed</span><strong id="healthFailed">-</strong></div><div><span>Skipped</span><strong id="healthSkipped">-</strong></div></div>
+            </article>
           </div>
+
+          <article class="panel recent-panel">
+            <div class="panel-header"><div><h2>Recent activity</h2><p>Latest test and AI agent executions</p></div><button class="text-btn" data-goto="history" type="button">View history <span>→</span></button></div>
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>Execution</th><th>Type</th><th>Started</th><th>Duration</th><th>Result</th><th></th></tr></thead><tbody id="overviewActivity"></tbody></table></div>
+          </article>
         </section>
 
-        <!-- SECTION: Test Runner (Prompt-Driven AI Agent) -->
+        <section id="section-agent" class="view-section">
+          <div class="page-heading"><div><p class="eyebrow">PROMPT-DRIVEN AUTOMATION</p><h1>AI Testing Agent</h1><p>Transform natural-language instructions into real browser test executions.</p></div><span class="status-pill status-neutral" id="agentModePill">Checking provider</span></div>
+          <div class="agent-layout">
+            <article class="panel agent-input">
+              <div class="panel-header"><div><h2>Test specification</h2><p>Provide the target and the behavior you want to verify.</p></div></div>
+              <div class="template-bar"><span>Templates</span><button type="button" data-template="duplicate">Duplicate email</button><button type="button" data-template="empty">Empty form</button><button type="button" data-template="invalid">Invalid login</button><button type="button" data-template="search">Search</button><button type="button" data-template="checkout">Checkout</button><button type="button" data-template="logout">Logout</button></div>
+              <div class="form-grid">
+                <div class="field full"><label for="agentUrl">Target website URL</label><input id="agentUrl" class="input mono" type="url" value="http://127.0.0.1:3000/register" /></div>
+                <div class="field full"><label for="agentPrompt">Testing instructions</label><textarea id="agentPrompt" class="input" rows="5">Register a user using a valid email address. Attempt registration again using the same email address. Verify that duplicate registration is prevented and an appropriate error is displayed.</textarea></div>
+                <div class="field full"><label for="agentExpected">Expected behavior</label><input id="agentExpected" class="input" value="Duplicate registration must be rejected with a meaningful validation message." /></div>
+                <div class="field full"><label for="agentData">JSON test data</label><textarea id="agentData" class="input mono" rows="7">{"name":"Test User","email":"testuser@example.com","password":"StrongPassword@123","confirm_password":"StrongPassword@123"}</textarea></div>
+              </div>
+              <div class="action-bar"><button class="btn btn-secondary" id="clearAgentBtn" type="button">Clear</button><button class="btn btn-secondary" id="generatePlanBtn" type="button">Generate test plan</button><button class="btn btn-primary" id="executeAgentBtn" type="button"><span class="spinner hidden" id="agentSpinner"></span><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Execute test</span></button></div>
+            </article>
+            <aside class="agent-side">
+              <article class="panel plan-panel"><div class="panel-header"><div><h2>Test plan</h2><p>Structured browser operations</p></div><span class="status-pill status-neutral" id="planBadge">Not generated</span></div><div id="planContainer" class="empty-state-panel"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><strong>Plan not created</strong><p>Generate a plan to preview the browser actions.</p></div></article>
+              <article class="panel verdict-panel"><div class="panel-header"><div><h2>Execution verdict</h2><p>Latest agent run</p></div><span class="status-pill status-neutral" id="agentVerdict">Pending</span></div><div class="verdict-grid"><div><span>Duration</span><strong id="agentDuration">-</strong></div><div><span>Actions</span><strong id="agentActions">-</strong></div></div><div id="agentAssertions" class="assertion-list"><div class="empty-inline">No assertions recorded.</div></div></article>
+            </aside>
+          </div>
+          <article class="panel live-panel">
+            <div class="panel-header"><div><h2>Live browser execution</h2><p class="mono" id="activeExecutionId">No active execution</p></div><strong class="mono" id="agentStepLabel">0 / 0 steps</strong></div>
+            <div class="progress-track"><div id="agentProgress" class="progress-fill"></div></div>
+            <div class="execution-grid"><div><h3>Execution steps</h3><div class="table-scroll"><table class="data-table compact"><thead><tr><th>#</th><th>Action</th><th>Status</th><th>Time</th></tr></thead><tbody id="agentStepsBody"><tr><td colspan="4" class="empty-cell">Waiting for execution.</td></tr></tbody></table></div></div><div><h3>Timestamped logs</h3><div id="agentLogs" class="console"><div class="console-empty">Waiting for execution...</div></div></div></div>
+            <div class="screenshots-head"><h3>Captured screenshots</h3><span id="screenshotCount">0 captures</span></div><div id="agentScreenshots" class="screenshot-grid"><div class="empty-inline">Screenshots will appear here.</div></div>
+          </article>
+        </section>
+
         <section id="section-runner" class="view-section">
-          <div class="runner-layout">
-            <!-- Left: Prompt & Configuration -->
-            <div class="panel">
-              <div class="panel-header">
-                <div>
-                  <h2>Prompt-Driven Test Runner</h2>
-                  <p class="panel-desc">Describe a workflow in plain English to generate a validated Selenium plan and execute it in Chrome.</p>
-                </div>
-              </div>
-
-              <div class="template-bar">
-                <span class="template-label">Templates:</span>
-                <button class="chip-btn" type="button" data-template="duplicate">Duplicate Email</button>
-                <button class="chip-btn" type="button" data-template="empty">Empty Form</button>
-                <button class="chip-btn" type="button" data-template="invalid">Invalid Login</button>
-              </div>
-
-              <div class="field">
-                <label for="websiteUrlInput">Target Website URL</label>
-                <input id="websiteUrlInput" type="url" class="input mono" value="http://127.0.0.1:3000/register" placeholder="http://127.0.0.1:3000/register" />
-              </div>
-
-              <div class="field">
-                <label for="promptInput">Natural-Language Testing Prompt</label>
-                <textarea id="promptInput" class="input editor-textarea" rows="5" placeholder="Example: Register a user using testuser@example.com. Attempt registration again using the same email and verify duplicate-email validation.">Register a user using a valid email address. Attempt registration again using the same email address. Verify that duplicate registration is prevented and an appropriate error is displayed.</textarea>
-              </div>
-
-              <div class="field">
-                <label for="expectedInput">Expected Behavior</label>
-                <input id="expectedInput" type="text" class="input" value="Duplicate registration must be rejected with a meaningful validation message." placeholder="Describe the expected application behavior..." />
-              </div>
-
-              <div class="field">
-                <label for="testDataInput">Test Data Configuration (JSON)</label>
-                <textarea id="testDataInput" class="input mono" rows="5">{
-  "name": "Test User",
-  "email": "testuser@example.com",
-  "password": "StrongPassword@123",
-  "confirm_password": "StrongPassword@123"
-}</textarea>
-              </div>
-
-              <div class="action-bar">
-                <button class="btn btn-secondary" id="generatePlanBtn" type="button">Generate Plan</button>
-                <button class="btn btn-primary" id="executeTestBtn" type="button">
-                  <span class="spinner hidden" id="execSpinner"></span>
-                  <svg id="execPlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                  <span id="execBtnText">Execute Test</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Right: Plan & Results -->
-            <div class="stack">
-              <div class="panel">
-                <div class="panel-header">
-                  <h2>Generated Test Plan</h2>
-                  <span class="status-pill status-neutral" id="planSourceBadge">Not generated</span>
-                </div>
-                <div id="plannerNoteBox" class="callout callout-warn hidden"></div>
-                <div id="planContainer" class="empty-state">
-                  Click <strong>Generate Plan</strong> or <strong>Execute Test</strong> to inspect the structured browser actions.
-                </div>
-              </div>
-
-              <div class="panel">
-                <div class="panel-header">
-                  <h2>Execution Result</h2>
-                  <span class="status-pill status-neutral" id="resultVerdictBadge">PENDING</span>
-                </div>
-                <div class="result-summary-grid">
-                  <div>
-                    <div class="field-caption">Expected Behavior</div>
-                    <div id="resultExpected" class="result-value">-</div>
-                  </div>
-                  <div>
-                    <div class="field-caption">Actual Observed Behavior</div>
-                    <div id="resultActual" class="result-value">-</div>
-                  </div>
-                  <div>
-                    <div class="field-caption">Duration</div>
-                    <div id="resultDuration" class="result-value mono">-</div>
-                  </div>
-                </div>
-                <div id="assertionsList" class="assertions-stack"></div>
-                <div class="action-bar" id="reportButtonsRow" style="margin-top: 14px;">
-                  <a id="viewHtmlReportBtn" class="btn btn-secondary btn-sm hidden" target="_blank" rel="noopener">View HTML Report</a>
-                  <a id="downloadHtmlReportBtn" class="btn btn-ghost btn-sm hidden">Download HTML</a>
-                </div>
-              </div>
-            </div>
+          <div class="page-heading"><div><p class="eyebrow">REGRESSION SUITE</p><h1>Test Runner</h1><p>Execute and monitor your automated e-commerce regression suite.</p></div><div class="action-bar"><a class="btn btn-secondary hidden" id="suiteReportLink" target="_blank" rel="noopener">Open HTML report</a><button class="btn btn-secondary" id="runDemoBtn" type="button"><span class="spinner hidden" id="demoSpinner"></span><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Run presentation demo</span></button><button class="btn btn-primary" id="runSuiteBtn" type="button"><span class="spinner hidden" id="suiteSpinner"></span><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Run full regression suite</span></button></div></div>
+          <div class="runner-overview">
+            <article class="panel execution-control"><div class="panel-header"><div><h2>Suite execution</h2><p id="suiteModeLabel">Independent Pytest cases</p></div><span class="status-pill status-neutral" id="suiteStatus">Ready</span></div><div class="progress-track"><div class="progress-fill" id="suiteProgress"></div></div><div class="runner-summary"><div><span>Total cases</span><strong id="suiteTotalCount">0</strong></div><div><span>Completed</span><strong id="suiteCompleted">0 / 0</strong></div><div><span>Running</span><strong id="suiteRunningCount">0</strong></div><div><span>Duration</span><strong id="suiteDuration">0.0s</strong></div></div><div class="action-bar"><label class="check-control"><input type="checkbox" id="headedToggle" checked disabled />Visible Chrome</label></div></article>
+            <article class="panel suite-breakdown"><div class="panel-header"><div><h2>Result summary</h2><p>Live suite counts</p></div></div><div class="suite-bars"><div><span>Passed</span><strong id="suitePassed">0</strong><div class="bar"><i class="bar-pass" id="suitePassBar"></i></div></div><div><span>Failed</span><strong id="suiteFailed">0</strong><div class="bar"><i class="bar-fail" id="suiteFailBar"></i></div></div><div><span>Skipped</span><strong id="suiteSkipped">0</strong><div class="bar"><i class="bar-skipped" id="suiteSkipBar"></i></div></div></div></article>
           </div>
-
-          <!-- Live Execution View -->
-          <div class="panel" style="margin-top: 20px;">
-            <div class="panel-header">
-              <div>
-                <h2>Live Browser Execution</h2>
-                <p class="panel-desc mono" id="activeExecutionId">No active execution</p>
-              </div>
-              <span class="mono muted" id="stepProgressLabel">0 / 0 steps</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="runnerProgressFill" style="width: 0%;"></div>
-            </div>
-
-            <div class="exec-grid">
-              <div>
-                <h3 class="sub-heading">Step-by-Step Browser Actions</h3>
-                <div class="table-scroll">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Action</th>
-                        <th>Description</th>
-                        <th>Status</th>
-                        <th>Duration</th>
-                      </tr>
-                    </thead>
-                    <tbody id="stepsTableBody">
-                      <tr><td colspan="5" class="empty-cell">No steps executed yet.</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div>
-                <h3 class="sub-heading">Browser Execution Logs</h3>
-                <div id="logsContainer" class="console-box">Waiting for execution...</div>
-              </div>
-            </div>
-
-            <h3 class="sub-heading" style="margin-top: 20px;">Captured Screenshots</h3>
-            <div id="screenshotsGallery" class="screenshot-grid">
-              <div class="empty-state">Screenshots captured during execution will appear here.</div>
-            </div>
-          </div>
+          <article class="panel current-test-panel" aria-live="polite"><div class="panel-header"><div><h2>Current test</h2><p id="currentTestDescription">Waiting for execution.</p></div><span class="status-pill status-neutral" id="currentTestStatus">Pending</span></div><strong id="currentTestName">No test is running</strong><p class="current-action"><span>Current action</span><strong id="currentTestAction">Waiting for execution.</strong></p><div class="current-test-results"><div><span>Expected</span><p id="currentExpectedResult">-</p></div><div><span>Actual</span><p id="currentActualResult">-</p></div></div><p class="result-error hidden" id="currentTestError"></p><a class="table-action hidden" id="currentTestScreenshot" target="_blank" rel="noopener">Open failure screenshot</a></article>
+          <article class="panel"><div class="panel-header"><div><h2>Test execution</h2><p>Live results from the discovered Pytest suite</p></div><span class="mono" id="suiteRunId">No active run</span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>ID</th><th>Test name</th><th>Description</th><th>Status</th><th>Current action</th><th>Expected result</th><th>Actual result / error</th><th>Screenshot</th><th>Duration</th><th></th></tr></thead><tbody id="runnerCasesBody"><tr><td colspan="10" class="empty-cell">Loading test cases...</td></tr></tbody></table></div><div class="screenshots-head"><h3>Execution screenshots</h3><span id="suiteScreenshotCount">0 captures</span></div><div id="suiteScreenshots" class="screenshot-grid"><div class="empty-inline">Failure screenshots will appear here.</div></div></article>
         </section>
 
-        <!-- SECTION: Test Cases (Pytest 12 Cases) -->
         <section id="section-test-cases" class="view-section">
-          <div class="panel">
-            <div class="panel-header">
-              <div>
-                <h2>E-Commerce Pytest Suite (SauceDemo)</h2>
-                <p class="panel-desc">12 Page Object Model test cases discovered in <code>tests/</code></p>
-              </div>
-              <div class="header-controls">
-                <div class="segmented" role="group" aria-label="Filter test cases">
-                  <button class="seg-btn active" data-filter="All" type="button">All</button>
-                  <button class="seg-btn" data-filter="Passed" type="button">Passed</button>
-                  <button class="seg-btn" data-filter="Failed" type="button">Failed</button>
-                  <button class="seg-btn" data-filter="Skipped" type="button">Skipped</button>
-                </div>
-                <button class="btn btn-primary" id="runPytestSuiteBtn" type="button">
-                  <span class="spinner hidden" id="pytestSpinner"></span>
-                  <span>Run Pytest Suite</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="suite-summary-bar" id="pytestSummaryBar">
-              <span>Total: <strong id="suiteTotal">0</strong></span>
-              <span>Passed: <strong id="suitePassed" class="text-pass">0</strong></span>
-              <span>Failed: <strong id="suiteFailed" class="text-fail">0</strong></span>
-              <span>Skipped: <strong id="suiteSkipped" class="text-warn">0</strong></span>
-              <span>Duration: <strong id="suiteDuration" class="mono">0.0s</strong></span>
-            </div>
-
-            <div class="table-scroll">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Function</th>
-                    <th>Description</th>
-                    <th>Status</th>
-                    <th>Duration</th>
-                    <th>Details</th>
-                  </tr>
-                </thead>
-                <tbody id="pytestCasesBody">
-                  <tr><td colspan="6" class="empty-cell">Loading test cases...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <div class="page-heading"><div><p class="eyebrow">TEST MANAGEMENT</p><h1>Test Cases</h1><p>Inspect and manage the automated regression test suite.</p></div></div>
+          <article class="panel">
+            <div class="table-toolbar"><div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="caseSearch" type="search" placeholder="Search test cases..." /></div><select id="caseStatusFilter" class="select"><option value="All">All statuses</option><option value="Pending">Pending</option><option value="Passed">Passed</option><option value="Failed">Failed</option><option value="Skipped">Skipped</option></select><select id="caseCategoryFilter" class="select"><option value="All">All categories</option></select></div>
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>ID</th><th>Test name</th><th>Description</th><th>Category</th><th>Status</th><th>Duration</th><th></th></tr></thead><tbody id="testCasesBody"><tr><td colspan="7" class="empty-cell">Loading test cases...</td></tr></tbody></table></div>
+          </article>
         </section>
 
-        <!-- SECTION: Execution History -->
         <section id="section-history" class="view-section">
-          <div class="panel">
-            <div class="panel-header">
-              <div>
-                <h2>Execution History</h2>
-                <p class="panel-desc">Persisted prompt-driven Selenium executions</p>
-              </div>
-              <button class="btn btn-secondary btn-sm" id="refreshHistoryBtn" type="button">Refresh</button>
-            </div>
-            <div class="table-scroll">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Execution ID</th>
-                    <th>Timestamp</th>
-                    <th>Target URL</th>
-                    <th>Prompt</th>
-                    <th>Verdict</th>
-                    <th>Duration</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="historyTableBody">
-                  <tr><td colspan="7" class="empty-cell">No execution history yet.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <div class="page-heading"><div><p class="eyebrow">EXECUTION RECORDS</p><h1>Execution History</h1><p>Review persisted AI agent and regression suite runs.</p></div><button class="btn btn-secondary" id="refreshHistoryBtn" type="button"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg>Refresh</button></div>
+          <article class="panel">
+            <div class="table-toolbar"><div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="historySearch" type="search" placeholder="Search executions..." /></div><select id="historyTypeFilter" class="select"><option value="All">All types</option><option value="AI agent">AI agent</option><option value="Pytest suite">Pytest suite</option></select><select id="historyStatusFilter" class="select"><option value="All">All results</option><option value="PASS">Pass</option><option value="FAIL">Fail</option><option value="Completed">Completed</option><option value="Error">Error</option></select></div>
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>Execution ID</th><th>Type</th><th>Started</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Result</th><th></th></tr></thead><tbody id="historyBody"><tr><td colspan="8" class="empty-cell">Loading execution history...</td></tr></tbody></table></div>
+          </article>
         </section>
 
-        <!-- SECTION: Reports -->
         <section id="section-reports" class="view-section">
-          <div class="two-col">
-            <div class="panel">
-              <div class="panel-header">
-                <h2>AI Agent HTML Report</h2>
-              </div>
-              <p class="panel-desc" style="margin-bottom: 14px;">View or download the self-contained HTML report for the selected AI execution.</p>
-              <div class="field-caption">Selected Execution</div>
-              <div class="mono" id="reportsSelectedExec" style="margin-bottom: 14px;">None</div>
-              <div class="action-bar">
-                <a id="reportsViewExecBtn" class="btn btn-primary btn-sm disabled" target="_blank" rel="noopener">View HTML Report</a>
-                <a id="reportsDownloadExecBtn" class="btn btn-secondary btn-sm disabled">Download HTML</a>
-              </div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-header">
-                <h2>Pytest Suite HTML Report</h2>
-              </div>
-              <p class="panel-desc" style="margin-bottom: 14px;">View or download the pytest-html report from the latest Pytest run.</p>
-              <div class="field-caption">Selected Pytest Run</div>
-              <div class="mono" id="reportsSelectedPytest" style="margin-bottom: 14px;">None</div>
-              <div class="action-bar">
-                <a id="reportsViewPytestBtn" class="btn btn-primary btn-sm disabled" target="_blank" rel="noopener">View HTML Report</a>
-                <a id="reportsDownloadPytestBtn" class="btn btn-secondary btn-sm disabled">Download HTML</a>
-              </div>
-            </div>
+          <div class="page-heading"><div><p class="eyebrow">REPORTING CENTRE</p><h1>Reports &amp; Analytics</h1><p>Open or download generated HTML, JSON, Excel, and execution reports.</p></div></div>
+          <div class="report-grid">
+            <article class="panel report-card"><div class="report-icon html"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg></div><div><h2>Latest HTML report</h2><p>Self-contained regression suite report</p></div><div class="report-actions"><a id="latestHtmlOpen" class="btn btn-secondary btn-sm disabled">Open</a><a id="latestHtmlDownload" class="btn btn-primary btn-sm disabled">Download</a></div></article>
+            <article class="panel report-card"><div class="report-icon excel"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></div><div><h2>Excel results</h2><p>Structured test case workbook</p></div><div class="report-actions"><a id="excelDownload" class="btn btn-secondary btn-sm" href="/reports/test_cases_results.xlsx" download>Download</a></div></article>
+            <article class="panel report-card"><div class="report-icon json"><svg viewBox="0 0 24 24"><path d="M8 3H6a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v7a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v7a2 2 0 0 1-2 2h-2"/></svg></div><div><h2>JSON results</h2><p>Machine-readable latest suite output</p></div><div class="report-actions"><a id="jsonDownload" class="btn btn-secondary btn-sm" href="/test-results/latest.json" download>Download</a></div></article>
           </div>
+          <div class="overview-grid reports-grid"><article class="panel"><div class="panel-header"><div><h2>Historical trend</h2><p>Persisted regression suite runs</p></div></div><div id="reportTrend" class="chart-wrap chart-small"><div class="chart-empty"><span></span><p>Loading history</p></div></div></article><article class="panel"><div class="panel-header"><div><h2>Latest metrics</h2><p>From real execution output</p></div></div><div class="latest-metrics"><div><span>Total executed</span><strong id="reportTotal">-</strong></div><div><span>Pass percentage</span><strong id="reportPass">-</strong></div><div><span>Failure percentage</span><strong id="reportFail">-</strong></div><div><span>Duration</span><strong id="reportDuration">-</strong></div></div></article></div>
+          <article class="panel"><div class="panel-header"><div><h2>Agent execution reports</h2><p>AI browser test HTML reports</p></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Execution ID</th><th>Target</th><th>Timestamp</th><th>Verdict</th><th>Actions</th></tr></thead><tbody id="agentReportBody"><tr><td colspan="5" class="empty-cell">Loading agent reports...</td></tr></tbody></table></div></article>
+          <article class="panel"><div class="panel-header"><div><h2>Historical suite reports</h2><p>Previous pytest runs</p></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Run ID</th><th>Started</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Actions</th></tr></thead><tbody id="suiteReportBody"><tr><td colspan="6" class="empty-cell">Loading suite reports...</td></tr></tbody></table></div></article>
         </section>
 
-        <!-- SECTION: Settings -->
         <section id="section-settings" class="view-section">
-          <div class="panel">
-            <div class="panel-header">
-              <h2>Execution &amp; Browser Settings</h2>
-            </div>
-            <div class="setting-item">
-              <div>
-                <div class="setting-title">Visible Chrome Browser (Headed Mode)</div>
-                <div class="panel-desc">Launch a visible Google Chrome window during Selenium execution instead of running headless.</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="headedToggle" checked />
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="setting-item">
-              <div>
-                <div class="setting-title">AI Planner Provider</div>
-                <div class="panel-desc" id="settingsPlannerDesc">Configured via server environment variables (<code>LLM_API_KEY</code>, <code>LLM_BASE_URL</code>, <code>LLM_MODEL</code>).</div>
-              </div>
-              <span class="status-pill status-neutral" id="settingsPlannerPill">-</span>
-            </div>
-          </div>
+          <div class="page-heading"><div><p class="eyebrow">WORKSPACE CONFIGURATION</p><h1>Settings</h1><p>Review supported browser, project, agent, and appearance preferences.</p></div></div>
+          <div class="settings-layout"><article class="panel"><div class="panel-header"><div><h2>Browser execution</h2><p>Settings currently returned by the project API</p></div></div><div class="settings-list"><div class="setting-row"><div><strong>Browser</strong><span>Automation engine</span></div><span id="settingBrowser" class="setting-value">Chrome</span></div><div class="setting-row"><div><strong>Execution mode</strong><span>Regression suite uses visible Chrome</span></div><label class="switch"><input id="settingsHeaded" type="checkbox" checked disabled /><span></span></label></div><div class="setting-row"><div><strong>Window dimensions</strong><span>Configured browser viewport</span></div><span id="settingDimensions" class="setting-value">-</span></div><div class="setting-row"><div><strong>Explicit wait</strong><span>Maximum element wait</span></div><span id="settingWait" class="setting-value">-</span></div></div></article><article class="panel"><div class="panel-header"><div><h2>Project configuration</h2><p>Read-only backend configuration</p></div></div><dl class="settings-meta"><div><dt>Project</dt><dd id="settingProject">-</dd></div><div><dt>Target website</dt><dd id="settingTarget">-</dd></div><div><dt>Framework</dt><dd id="settingFramework">-</dd></div><div><dt>Test runner</dt><dd id="settingRunner">-</dd></div></dl></article><article class="panel"><div class="panel-header"><div><h2>AI planner</h2><p>Availability from server environment</p></div></div><div class="provider-state"><span class="status-dot" id="providerDot"></span><div><strong id="providerLabel">Checking</strong><span id="providerDetail">Planner status</span></div></div></article><article class="panel"><div class="panel-header"><div><h2>Appearance</h2><p>Interface theme preference</p></div></div><div class="theme-options"><button type="button" class="theme-option active" data-theme="light"><span class="theme-preview light-preview"></span><strong>Light</strong></button><button type="button" class="theme-option" data-theme="dark"><span class="theme-preview dark-preview"></span><strong>Dark</strong></button></div></article></div>
         </section>
       </main>
     </div>
   </div>
-
-  <!-- Toast Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
-
-  <!-- Details / Traceback Modal -->
-  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="modalTitle">Details</h3>
-        <button class="modal-close" id="closeModalBtn" type="button" aria-label="Close">&times;</button>
-      </div>
-      <pre id="modalBody" class="modal-pre"></pre>
-    </div>
-  </div>
-
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="modal-header"><h3 id="modalTitle">Details</h3><button id="closeModal" class="icon-btn" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><pre id="modalBody"></pre></div></div>
   <script src="/static/js/app.js"></script>
 </body>
 </html>

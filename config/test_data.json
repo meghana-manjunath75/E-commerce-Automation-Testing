@@ -1,11 +1,18 @@
 {
-  "base_url": "https://www.saucedemo.com/",
+  "base_url": "http://127.0.0.1:3000",
+  "login_url": "http://127.0.0.1:3000/login",
   "browser": {
     "name": "chrome",
     "headless": true,
     "window_width": 1920,
     "window_height": 1080,
     "explicit_wait_seconds": 10
+  },
+  "demo_pacing": {
+    "typing_ms": 80,
+    "action_pause_ms": 1000,
+    "navigation_pause_ms": 1200,
+    "result_hold_ms": 2000
   },
   "credentials": {
     "valid": {
@@ -15,35 +22,57 @@
     "invalid": {
       "username": "invalid_user",
       "password": "wrong_password"
-    },
-    "empty": {
-      "username": "",
-      "password": ""
     }
   },
+  "registration": {
+    "name": "VerityQA Demo Customer",
+    "email_prefix": "verityqa.demo",
+    "email_domain": "example.com",
+    "password": "MorrowDemo!2026",
+    "confirm_password": "MorrowDemo!2026"
+  },
   "products": {
-    "primary_product": "Sauce Labs Backpack",
-    "secondary_product": "Sauce Labs Bike Light",
+    "primary_product": "Aster Everyday Backpack",
+    "primary_price": 68.0,
+    "secondary_product": "Orbit Insulated Bottle",
+    "secondary_price": 32.0,
     "expected_single_quantity": "1",
+    "search_term": "backpack",
+    "filter_category": "Accessories",
+    "filter_max_price": 75,
+    "filtered_products": [
+      "Orbit Insulated Bottle",
+      "Sunrise Sunglasses"
+    ],
     "sort_options": {
-      "price_low_to_high": "Price (low to high)"
+      "price_low_to_high": "Price: Low to High"
     }
+  },
+  "shipping": {
+    "free_over": 75,
+    "standard_cost": 6.95
   },
   "checkout": {
     "valid": {
       "first_name": "Niveditha",
       "last_name": "BN",
-      "postal_code": "560001"
+      "address": "42 Morrow Lane",
+      "postal_code": "560001",
+      "city": "Bengaluru",
+      "email": "niveditha@example.com"
     },
     "missing_first_name": {
       "first_name": "",
       "last_name": "BN",
-      "postal_code": "560001"
+      "address": "42 Morrow Lane",
+      "postal_code": "560001",
+      "city": "Bengaluru",
+      "email": "niveditha@example.com"
     }
   },
   "expected": {
-    "login_page_title": "Swag Labs",
-    "login_url_fragment": "saucedemo.com",
+    "login_page_title": "Morrow Market | Sign in",
+    "login_url_fragment": "/login",
     "inventory_url_fragment": "inventory.html",
     "cart_url_fragment": "cart.html",
     "checkout_step_one_url_fragment": "checkout-step-one.html",
@@ -51,12 +80,15 @@
     "checkout_complete_url_fragment": "checkout-complete.html",
     "products_heading": "Products",
     "cart_heading": "Your Cart",
-    "checkout_info_heading": "Checkout: Your Information",
-    "checkout_overview_heading": "Checkout: Overview",
+    "product_description_contains": "everyday",
+    "product_details_title": "Aster Everyday Backpack | Morrow Market",
     "order_complete_heading": "Thank you for your order!",
     "order_complete_message": "Your order has been dispatched",
+    "checkout_info_heading": "Checkout: Your Information",
+    "checkout_overview_heading": "Checkout: Overview",
     "login_error_invalid": "Username and password do not match any user in this service",
     "login_error_empty": "Username is required",
+    "registration_success_contains": "Registration successful",
     "checkout_error_first_name": "Error: First Name is required"
   }
 }
