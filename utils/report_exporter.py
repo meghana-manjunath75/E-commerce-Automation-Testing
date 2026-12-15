@@ -1,7 +1,9 @@
 """Exports structured JSON (test-results/latest.json) and Excel (.xlsx) test reports."""
 
 from datetime import datetime, timezone
+from html import escape
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -9,20 +11,89 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
 
-def export_latest_json(records: list[dict[str, Any]], output_path: Path) -> Path:
+def export_latest_json(
+    records: list[dict[str, Any]],
+    output_path: Path,
+    overall_journey: dict[str, Any] | None = None,
+) -> Path:
     """Write structured test execution results to test-results/latest.json."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
     summary = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "total": len(records),
-        "passed": sum(1 for r in records if r.get("status") == "PASS"),
-        "failed": sum(1 for r in records if r.get("status") == "FAIL"),
+        "passed": sum(1 for r in records if r.get("status") in {"PASS", "Passed"}),
+        "failed": sum(1 for r in records if r.get("status") in {"FAIL", "Failed"}),
         "error": sum(1 for r in records if r.get("status") == "ERROR"),
-        "skipped": sum(1 for r in records if r.get("status") == "SKIPPED"),
+        "skipped": sum(1 for r in records if r.get("status") in {"SKIPPED", "Skipped"}),
         "total_duration": round(sum(float(r.get("duration", 0.0)) for r in records), 3),
         "test_cases": records,
     }
+    if overall_journey is not None:
+        summary["overall_journey"] = overall_journey
     output_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    return output_path
+
+
+def export_html_report(
+    records: list[dict[str, Any]],
+    output_path: Path,
+    overall_journey: dict[str, Any],
+    screenshot_url_prefix: str | None = None,
+) -> Path:
+    """Write an HTML report with per-stage outcomes and failure evidence."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for record in records:
+        screenshot = record.get("screenshot_location")
+        screenshot_href = ""
+        if screenshot:
+            if screenshot_url_prefix:
+                screenshot_href = (
+                    f"{screenshot_url_prefix.rstrip('/')}/"
+                    f"{Path(str(screenshot)).name}"
+                )
+            else:
+                screenshot_path = Path(__file__).resolve().parent.parent / str(screenshot)
+                screenshot_href = Path(
+                    os.path.relpath(screenshot_path, output_path.parent.resolve())
+                ).as_posix()
+        screenshot_html = (
+            f'<a href="{escape(screenshot_href, quote=True)}">View screenshot</a>'
+            if screenshot_href
+            else "-"
+        )
+        steps = "<br>".join(escape(str(step)) for step in record.get("steps_executed", []))
+        rows.append(
+            "<tr>"
+            f"<td>{escape(str(record.get('test_case_id', '')))}</td>"
+            f"<td>{escape(str(record.get('name', '')))}<br><small>{escape(str(record.get('description', '')))}</small></td>"
+            f"<td>{escape(str(record.get('status', '')))}</td>"
+            f"<td>{float(record.get('duration', 0.0)):.3f}s</td>"
+            f"<td>{escape(str(record.get('expected_result', '')))}</td>"
+            f"<td>{escape(str(record.get('actual_result', '')))}<br>{escape(str(record.get('error_message', '')))}</td>"
+            f"<td>{steps or '—'}</td><td>{screenshot_html}</td></tr>"
+        )
+    failure = overall_journey.get("failure_reason") or "None"
+    failed_stage = overall_journey.get("failed_stage") or "None"
+    page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Journey Test Report</title>
+<style>
+body{{font:14px/1.5 Segoe UI,Arial,sans-serif;margin:32px;color:#172033}}h1{{margin-bottom:4px}}
+.summary{{display:flex;gap:24px;flex-wrap:wrap;padding:16px;background:#f3f5f9;border-radius:8px}}
+table{{border-collapse:collapse;width:100%;margin-top:24px}}th,td{{border:1px solid #d8deea;padding:10px;text-align:left;vertical-align:top}}
+th{{background:#1e3a8a;color:white}}small{{color:#536078}}a{{color:#174ea6}}
+</style></head><body>
+<h1>Customer Journey Execution Report</h1>
+<p>One newly registered customer, one browser session, and one ordered end-to-end run.</p>
+<div class="summary"><strong>Overall: {escape(str(overall_journey.get('status', 'Unknown')))}</strong>
+<span>Duration: {float(overall_journey.get('duration', 0.0)):.3f}s</span>
+<span>Failed stage: {escape(str(failed_stage))}</span>
+<span>Failure reason: {escape(str(failure))}</span></div>
+<table><thead><tr><th>ID</th><th>Journey stage</th><th>Status</th><th>Duration</th><th>Expected</th><th>Actual / failure</th><th>Executed steps</th><th>Evidence</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table>
+</body></html>"""
+    output_path.write_text(page, encoding="utf-8")
     return output_path
 
 
@@ -58,9 +129,12 @@ def export_excel_workbook(records: list[dict[str, Any]], output_path: Path) -> P
 
     status_fills = {
         "PASS": PatternFill(start_color="DCFCE7", end_color="DCFCE7", fill_type="solid"),
+        "Passed": PatternFill(start_color="DCFCE7", end_color="DCFCE7", fill_type="solid"),
         "FAIL": PatternFill(start_color="FEE2E2", end_color="FEE2E2", fill_type="solid"),
+        "Failed": PatternFill(start_color="FEE2E2", end_color="FEE2E2", fill_type="solid"),
         "ERROR": PatternFill(start_color="FEE2E2", end_color="FEE2E2", fill_type="solid"),
         "SKIPPED": PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid"),
+        "Skipped": PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid"),
     }
 
     for row_idx, rec in enumerate(records, start=2):

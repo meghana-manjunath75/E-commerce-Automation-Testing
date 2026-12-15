@@ -51,8 +51,8 @@ This guide proposes 14 slides for a professional college presentation about the 
 - Cart and quantity updates
 - Checkout validation and confirmation
 - Logout
-- 13 independent cases
-- 15-step presentation flow
+- One atomic end-to-end test with 12 reported stages
+- Same customer journey in visible demo mode
 
 **Suggested screenshot/diagram:**
 - End-to-end workflow arrows.
@@ -169,44 +169,41 @@ This guide proposes 14 slides for a professional college presentation about the 
 **Speaker notes:**
 - Explain that Selenium waits and hooks separate setup/reporting from test logic.
 
-## Slide 9 - Independent Test Coverage
+## Slide 9 - Ordered Customer Journey
 
-**Title:** 13-Case Regression Suite
+**Title:** One Customer Journey, 12 Reported Stages
 
 **Key points:**
-- TC01-TC03 authentication
-- TC04-TC05 catalogue
-- TC06-TC08 cart
-- TC09-TC11 checkout
-- TC12 logout
-- TC13 registration
+- TC01 Registration → TC02 Login
+- TC03 Browse → TC04 Category → TC05 Search → TC06 Sort
+- TC07 Add to cart → TC08 Update cart
+- TC09 Checkout details → TC10 Validation → TC11 Order → TC12 Logout
 
 **Suggested screenshot/diagram:**
-- Table of 13 test IDs grouped by module.
+- A 12-stage horizontal journey map in customer sequence.
 
 **Technical explanation:**
-- Tests are in `tests/test_login.py`, `test_products.py`, `test_cart.py`, `test_checkout.py`, and `test_registration.py`.
+- Pytest runs one stateful end-to-end test; the dashboard and reports retain stage-level results.
 
 **Speaker notes:**
-- Give two or three detailed examples rather than reading all rows.
+- Explain the single browser/account session and why dependent stages cannot run alone.
 
 ## Slide 10 - Continuous Demo Journey
 
-**Title:** 15-Step Presentation Demo
+**Title:** Continuous 12-Stage Presentation Demo
 
 **Key points:**
-- Registration, login, logout
-- Homepage/login, browse/search/filter/sort
-- Product details/wishlist
-- Cart quantity/removal
-- Checkout validation/review/confirmation
-- One continuous browser session
+- Registration first; one successful login
+- Browse, category, search, price sorting
+- Add/update/remove cart products
+- Checkout validation, review, order confirmation
+- Logout last; one browser throughout
 
 **Suggested screenshot/diagram:**
-- Storyline with 15 numbered steps or six workflow blocks.
+- Storyline with all 12 stages in order.
 
 **Technical explanation:**
-- Different from independent tests because state and browser continue across steps.
+- Demo and automated suite call the same customer journey implementation.
 
 **Speaker notes:**
 - Demonstrate visible Chrome and explain pacing options.
@@ -259,15 +256,15 @@ This guide proposes 14 slides for a professional college presentation about the 
 **Key points:**
 - HTML, JSON, Excel
 - Failure screenshots
-- 13 independent cases passed
-- 15 presentation steps passed
+- Current per-stage results from `test-results/latest.json`
+- Historical failures remain visible in dashboard history
 - Historical dashboard runs also include failures/errors
 
 **Suggested screenshot/diagram:**
 - Screenshots of pytest HTML summary and latest JSON/Excel
 
 **Technical explanation:**
-- Dedicated validation reports support the positive summary; history must remain clearly historical.
+- Results are generated from assertions; never present historical pass counts as the current run.
 
 **Speaker notes:**
 - Do not claim every historical run passed.

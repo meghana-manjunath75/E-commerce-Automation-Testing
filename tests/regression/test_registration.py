@@ -1,4 +1,4 @@
-"""Independent account-registration regression case."""
+"""Legacy standalone registration regression case, separate from the journey suite."""
 
 from utils.storefront_scenarios import tc13_new_user_registration
 

@@ -1,4 +1,4 @@
-"""Independent authentication regression cases (TC01-TC03 and TC12)."""
+"""Legacy standalone authentication regression cases, separate from the journey suite."""
 
 from utils.storefront_scenarios import (
     tc01_valid_login,

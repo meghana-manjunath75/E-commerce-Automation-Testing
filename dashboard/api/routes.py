@@ -201,11 +201,24 @@ def get_test_run_history() -> dict:
 def get_latest_results() -> dict:
     from pathlib import Path
 
-    results_path = Path(__file__).resolve().parent.parent.parent / "test-results" / "latest.json"
+    project_root = Path(__file__).resolve().parent.parent.parent
+    results_path = project_root / "test-results" / "latest.json"
+    journey_report = project_root / "reports" / "customer_journey_report.html"
     if not results_path.exists():
-        return {"total": 0, "passed": 0, "failed": 0, "skipped": 0, "test_cases": []}
+        return {
+            "total": 0,
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "test_cases": [],
+            "report_available": journey_report.exists(),
+            "report_url": "/reports/customer_journey_report.html",
+        }
     try:
-        return json.loads(results_path.read_text(encoding="utf-8"))
+        results = json.loads(results_path.read_text(encoding="utf-8"))
+        results["report_available"] = journey_report.exists()
+        results["report_url"] = "/reports/customer_journey_report.html"
+        return results
     except json.JSONDecodeError:
         raise HTTPException(status_code=500, detail="Latest JSON results are invalid.")
 

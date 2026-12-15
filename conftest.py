@@ -16,7 +16,12 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 
 from utils.config_reader import ConfigReader
-from utils.report_exporter import export_excel_workbook, export_latest_json
+from utils.customer_journey import JOURNEY_STAGES
+from utils.report_exporter import (
+    export_excel_workbook,
+    export_html_report,
+    export_latest_json,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DEFAULT_SCREENSHOTS_DIR = PROJECT_ROOT / "screenshots"
@@ -33,6 +38,10 @@ _dashboard_state: dict = {
 
 _session_records: dict[str, dict] = {}
 _session_order: list[str] = []
+_journey_stage_records: list[dict] = []
+_journey_overall: dict = {}
+_active_journey_stage: str | None = None
+_journey_started_monotonic: float | None = None
 
 
 def _get_results_file() -> Path | None:
@@ -69,9 +78,12 @@ def _demo_settings(request: pytest.FixtureRequest, test_data: dict) -> dict[str,
 
 
 def _record_dashboard_action(nodeid: str, action: str) -> None:
-    if _get_results_file() is None or nodeid not in _dashboard_state["tests"]:
+    if _get_results_file() is None:
         return
-    _dashboard_state["tests"][nodeid]["current_action"] = action
+    target_id = _active_journey_stage if _active_journey_stage in _dashboard_state["tests"] else nodeid
+    if target_id not in _dashboard_state["tests"]:
+        return
+    _dashboard_state["tests"][target_id]["current_action"] = action
     _write_dashboard_state()
 
 
@@ -248,6 +260,7 @@ def _write_dashboard_state() -> None:
         "started_at": _dashboard_state["started_at"],
         "finished_at": _dashboard_state["finished_at"],
         "exit_status": _dashboard_state["exit_status"],
+        "overall_journey": _dashboard_state.get("overall_journey", {}),
         "tests": tests_list,
     }
     tmp_path = results_file.with_name(
@@ -270,6 +283,82 @@ def _write_dashboard_state() -> None:
                 tmp_path.unlink()
             except PermissionError:
                 pass
+
+
+def _journey_preconditions(test_id: str, data: dict) -> str:
+    if test_id == "TC01":
+        return f"Browser opened at {data.get('base_url')} with a clean session."
+    if test_id == "TC02":
+        return "A unique account was registered in this browser session; no successful login yet."
+    if test_id == "TC12":
+        return "The order confirmation was reached using the same authenticated session."
+    return "The preceding customer journey stages passed in the same authenticated browser session."
+
+
+def _apply_journey_result(nodeid: str, result: dict, data: dict) -> None:
+    global _journey_stage_records, _journey_overall, _active_journey_stage
+    stage_records = []
+    for stage in result["stages"]:
+        status = stage["status"]
+        report_status = status
+        record = {
+            "test_case_id": stage["test_id"],
+            "name": stage["name"],
+            "description": stage["description"],
+            "preconditions": _journey_preconditions(stage["test_id"], data),
+            "input_data": {},
+            "steps_executed": stage["steps_executed"],
+            "expected_result": stage["expected_result"],
+            "actual_result": stage["actual_result"],
+            "assertion_result": report_status,
+            "duration": stage["duration"],
+            "screenshot_location": stage.get("screenshot"),
+            "status": report_status,
+            "error_message": stage["error_message"],
+            "current_action": stage["current_action"],
+            "nodeid": f"{nodeid}::{stage['test_id']}",
+            "pytest_nodeid": nodeid,
+            "test_id": stage["test_id"],
+            "module": nodeid.split("::", 1)[0],
+        }
+        stage_records.append(record)
+    _journey_stage_records = stage_records
+    _journey_overall = {
+        "status": result["status"],
+        "failed_stage": result["failed_stage"],
+        "failure_reason": result["failure_reason"],
+        "duration": result["duration"],
+        "started_at": result["started_at"],
+        "finished_at": result["finished_at"],
+    }
+
+    _dashboard_state["overall_journey"] = _journey_overall
+    _dashboard_state["tests"] = {}
+    _dashboard_state["order"] = []
+    for record in stage_records:
+        stage_nodeid = record["nodeid"]
+        _dashboard_state["order"].append(stage_nodeid)
+        stage_status = stage["status"]
+        if stage_status == "Passed":
+            dashboard_status = "Passed"
+        elif stage_status == "Failed":
+            dashboard_status = "Failed"
+        elif stage_status == "Skipped":
+            dashboard_status = "Skipped"
+        else:
+            dashboard_status = stage_status
+        _dashboard_state["tests"][stage_nodeid] = {
+            **record,
+            "status": dashboard_status,
+            "error_message": record["error_message"],
+            "screenshot": Path(record["screenshot_location"]).name
+            if record["screenshot_location"]
+            else None,
+        }
+    active = next((r for r in stage_records if r["status"] == "RUNNING"), None)
+    _active_journey_stage = active["nodeid"] if active else None
+    if _get_results_file() is not None:
+        _write_dashboard_state()
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -415,6 +504,47 @@ def driver(request: pytest.FixtureRequest, test_data: dict, _chrome_session):
 
 
 @pytest.fixture
+def journey_driver(request: pytest.FixtureRequest, test_data: dict, _chrome_session):
+    """Open one clean browser session and preserve it for the complete customer journey."""
+    web_driver = _chrome_session
+    pacing = _demo_settings(request, test_data)
+    web_driver._demo_config = {
+        **pacing,
+        "hold_ms": int(request.config.getoption("--hold-ms")),
+        "verbose": bool(request.config.getoption("--demo")),
+        "continuous_demo": True,
+        "test_case_id": "TC01",
+    }
+    web_driver._demo_steps = []
+    web_driver._demo_action_callback = lambda action: _record_dashboard_action(
+        request.node.nodeid,
+        action,
+    )
+    web_driver._journey_report_callback = lambda result: _apply_journey_result(
+        request.node.nodeid,
+        result,
+        test_data,
+    )
+    try:
+        web_driver.delete_all_cookies()
+        web_driver.get(test_data["base_url"])
+        WebDriverWait(
+            web_driver,
+            int(test_data["browser"]["explicit_wait_seconds"]),
+        ).until(lambda browser: browser.find_elements(By.CSS_SELECTOR, ".hero h1"))
+        web_driver._demo_steps.append(f"Opened the storefront once at {test_data['base_url']}.")
+    except WebDriverException as exc:
+        pytest.fail(f"Failed to open the single customer journey browser: {exc}")
+
+    yield web_driver
+
+    if request.node.nodeid in _session_records:
+        _session_records[request.node.nodeid]["steps_executed"] = list(
+            getattr(web_driver, "_demo_steps", [])
+        )
+
+
+@pytest.fixture
 def authenticated_driver(driver, test_data: dict):
     """Provide an isolated signed-in session for shopping-focused regression cases."""
     from pages.login_page import LoginPage
@@ -467,6 +597,85 @@ def demo_driver(request: pytest.FixtureRequest, test_data: dict, _chrome_session
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Initialize structured test records for JSON/Excel export and dashboard live view."""
+    global _journey_stage_records, _journey_overall
+    journey_items = [
+        item
+        for item in items
+        if item.nodeid.replace("\\", "/").endswith(
+            ("test_customer_journey.py::test_tc01_to_tc12_customer_journey",
+             "test_journey.py::test_tc01_to_tc12_customer_journey_demo")
+        )
+    ]
+    if journey_items:
+        _journey_stage_records = []
+        _journey_overall = {
+            "status": "Pending",
+            "failed_stage": None,
+            "failure_reason": None,
+            "duration": 0.0,
+            "started_at": None,
+            "finished_at": None,
+        }
+        _session_records.clear()
+        _session_order.clear()
+        item = journey_items[0]
+        data = ConfigReader.load_test_data()
+        _session_order.append(item.nodeid)
+        _session_records[item.nodeid] = {
+            "test_case_id": "TC01-TC12",
+            "name": item.name,
+            "description": item.function.__doc__.strip().splitlines()[0],
+            "preconditions": "One browser, one newly registered customer, and one shared authenticated session.",
+            "input_data": {},
+            "steps_executed": [],
+            "expected_result": "All 12 ordered customer journey stages pass.",
+            "actual_result": "",
+            "assertion_result": "",
+            "duration": 0.0,
+            "screenshot_location": None,
+            "status": "SKIPPED",
+        }
+        for stage in JOURNEY_STAGES:
+            _journey_stage_records.append(
+                {
+                    "test_case_id": stage["test_id"],
+                    "name": stage["name"],
+                    "description": stage["description"],
+                    "preconditions": _journey_preconditions(stage["test_id"], data),
+                    "input_data": {},
+                    "steps_executed": [],
+                    "expected_result": stage["expected_result"],
+                    "actual_result": "",
+                    "assertion_result": "PENDING",
+                    "duration": 0.0,
+                    "screenshot_location": None,
+                    "status": "Pending",
+                    "error_message": "",
+                    "current_action": "",
+                    "nodeid": f"{item.nodeid}::{stage['test_id']}",
+                    "pytest_nodeid": item.nodeid,
+                    "test_id": stage["test_id"],
+                    "module": item.nodeid.split("::", 1)[0],
+                }
+            )
+        if _get_results_file() is None:
+            return
+        _dashboard_state["started_at"] = datetime.now(timezone.utc).isoformat()
+        _dashboard_state["finished_at"] = None
+        _dashboard_state["exit_status"] = None
+        _dashboard_state["overall_journey"] = _journey_overall
+        _dashboard_state["order"] = []
+        _dashboard_state["tests"] = {}
+        for record in _journey_stage_records:
+            _dashboard_state["order"].append(record["nodeid"])
+            _dashboard_state["tests"][record["nodeid"]] = {
+                **record,
+                "status": "Pending",
+                "screenshot": None,
+            }
+        _write_dashboard_state()
+        return
+
     if items and not items[0].config.getoption("--demo"):
         items.sort(
             key=lambda item: int(
@@ -531,7 +740,19 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 def pytest_runtest_logstart(nodeid: str, location: tuple[str, int | None, str]) -> None:
     """Mark the active test as Running in live results."""
+    global _journey_started_monotonic
+    if "::test_tc01_to_tc12_customer_journey" in nodeid:
+        _journey_started_monotonic = time.monotonic()
+        _journey_overall["started_at"] = datetime.now(timezone.utc).isoformat()
     if _get_results_file() is None:
+        return
+    journey_first = f"{nodeid}::TC01"
+    if journey_first in _dashboard_state["tests"]:
+        _dashboard_state["tests"][journey_first]["status"] = "Running"
+        _dashboard_state["tests"][journey_first]["current_action"] = "Starting the customer journey."
+        _journey_overall["status"] = "Running"
+        _dashboard_state["overall_journey"] = _journey_overall
+        _write_dashboard_state()
         return
     if nodeid in _dashboard_state["tests"]:
         _dashboard_state["tests"][nodeid]["status"] = "Running"
@@ -545,10 +766,22 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
     outcome = yield
     report = outcome.get_result()
 
+    if "::test_tc01_to_tc12_customer_journey" in item.nodeid and report.when == "teardown":
+        _journey_overall["finished_at"] = datetime.now(timezone.utc).isoformat()
+        if _journey_started_monotonic is not None:
+            _journey_overall["duration"] = round(
+                time.monotonic() - _journey_started_monotonic,
+                3,
+            )
+
     screenshot_path_str = None
     screenshot_filename = None
     if report.when in ("setup", "call") and report.failed:
-        web_driver = item.funcargs.get("driver") or item.funcargs.get("demo_driver")
+        web_driver = (
+            item.funcargs.get("journey_driver")
+            or item.funcargs.get("driver")
+            or item.funcargs.get("demo_driver")
+        )
         if web_driver is not None:
             screenshots_dir = _get_screenshots_dir()
             screenshots_dir.mkdir(parents=True, exist_ok=True)
@@ -567,6 +800,36 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
             except WebDriverException:
                 pass
 
+    if item.nodeid in _session_records and report.when == "call":
+        if report.passed:
+            _session_records[item.nodeid]["status"] = "PASS"
+            _session_records[item.nodeid]["actual_result"] = "All 12 journey stages passed."
+            _session_records[item.nodeid]["assertion_result"] = "PASS"
+        elif report.failed:
+            _session_records[item.nodeid]["status"] = "FAIL"
+            _session_records[item.nodeid]["actual_result"] = (
+                report.longreprtext.splitlines()[-1] if report.longreprtext else "Journey failed."
+            )
+            _session_records[item.nodeid]["assertion_result"] = "FAIL"
+            _journey_overall["status"] = "Failed"
+            if not _journey_overall.get("failure_reason"):
+                _journey_overall["failure_reason"] = _session_records[item.nodeid]["actual_result"]
+        if screenshot_path_str:
+            _session_records[item.nodeid]["screenshot_location"] = screenshot_path_str
+            failed_stage = _journey_overall.get("failed_stage")
+            stage = next(
+                (record for record in _journey_stage_records if record["test_case_id"] == failed_stage),
+                None,
+            )
+            if stage is not None:
+                stage["screenshot_location"] = screenshot_path_str
+                stage["screenshot"] = screenshot_filename
+                dashboard_entry = _dashboard_state["tests"].get(stage["nodeid"])
+                if dashboard_entry is not None:
+                    dashboard_entry["screenshot"] = screenshot_filename
+                    dashboard_entry["screenshot_location"] = screenshot_path_str
+                    _write_dashboard_state()
+
     if item.nodeid in _session_records:
         rec = _session_records[item.nodeid]
         if report.when == "call" or (report.when in ("setup", "teardown") and (report.failed or report.skipped)):
@@ -584,7 +847,11 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
                 rec["actual_result"] = str(report.longrepr)
                 rec["assertion_result"] = "SKIPPED"
             if report.passed:
-                test_driver = item.funcargs.get("driver") or item.funcargs.get("demo_driver")
+                test_driver = (
+                    item.funcargs.get("journey_driver")
+                    or item.funcargs.get("driver")
+                    or item.funcargs.get("demo_driver")
+                )
                 if test_driver is not None:
                     rec["actual_result"] = (
                         "All Selenium assertions passed. "
@@ -635,10 +902,67 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
 
 def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     """Export test-results/latest.json and reports/test_cases_results.xlsx."""
-    ordered_records = [_session_records[nid] for nid in _session_order if nid in _session_records]
+    if session.config.option.collectonly:
+        return
+    if _journey_stage_records:
+        for record in _journey_stage_records:
+            if record["status"] in {"Pending", "Running"}:
+                record["status"] = "Skipped"
+                record["assertion_result"] = "SKIPPED"
+                record["actual_result"] = "Not executed because the journey did not reach this stage."
+        if _journey_overall.get("status") in {"Pending", "Running"}:
+            _journey_overall["status"] = "Error" if exitstatus else "Failed"
+            _journey_overall["failure_reason"] = (
+                "The journey ended before all stages reported a result."
+            )
+        if not _journey_overall.get("finished_at"):
+            _journey_overall["finished_at"] = datetime.now(timezone.utc).isoformat()
+        if not _journey_overall.get("duration"):
+            _journey_overall["duration"] = round(
+                sum(float(record.get("duration", 0.0)) for record in _journey_stage_records),
+                3,
+            )
+        ordered_records = _journey_stage_records
+    else:
+        ordered_records = [_session_records[nid] for nid in _session_order if nid in _session_records]
     if ordered_records:
-        export_latest_json(ordered_records, LATEST_JSON_PATH)
+        export_latest_json(
+            ordered_records,
+            LATEST_JSON_PATH,
+            overall_journey=_journey_overall if _journey_stage_records else None,
+        )
         export_excel_workbook(ordered_records, EXCEL_REPORT_PATH)
+        if _journey_stage_records:
+            export_html_report(
+                ordered_records,
+                PROJECT_ROOT / "reports" / "customer_journey_report.html",
+                _journey_overall,
+            )
+
+    if _get_results_file() is not None and _journey_stage_records:
+        _dashboard_state["overall_journey"] = _journey_overall
+        _dashboard_state["tests"] = {
+            record["nodeid"]: {
+                **record,
+                "status": {
+                    "PASS": "Passed",
+                    "FAIL": "Failed",
+                    "SKIPPED": "Skipped",
+                    "PENDING": "Skipped",
+                    "RUNNING": "Running",
+                    "Passed": "Passed",
+                    "Failed": "Failed",
+                    "Skipped": "Skipped",
+                    "Pending": "Skipped",
+                    "Running": "Running",
+                }.get(record["status"], record["status"]),
+                "screenshot": Path(record["screenshot_location"]).name
+                if record.get("screenshot_location")
+                else None,
+            }
+            for record in _journey_stage_records
+        }
+        _dashboard_state["order"] = [record["nodeid"] for record in _journey_stage_records]
 
     if _get_results_file() is None:
         return

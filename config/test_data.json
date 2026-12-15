@@ -25,7 +25,7 @@
     }
   },
   "registration": {
-    "name": "VerityQA Demo Customer",
+    "name": "E2E Test Customer",
     "email_prefix": "verityqa.demo",
     "email_domain": "example.com",
     "password": "MorrowDemo!2026",
@@ -45,7 +45,8 @@
       "Sunrise Sunglasses"
     ],
     "sort_options": {
-      "price_low_to_high": "Price: Low to High"
+      "price_low_to_high": "Price: Low to High",
+      "price_high_to_low": "Price: High to Low"
     }
   },
   "shipping": {
@@ -54,20 +55,20 @@
   },
   "checkout": {
     "valid": {
-      "first_name": "Niveditha",
-      "last_name": "BN",
-      "address": "42 Morrow Lane",
-      "postal_code": "560001",
-      "city": "Bengaluru",
-      "email": "niveditha@example.com"
+      "first_name": "E2E",
+      "last_name": "Customer",
+      "address": "100 Test Lane",
+      "postal_code": "00000",
+      "city": "Test City",
+      "email": "customer@example.com"
     },
     "missing_first_name": {
       "first_name": "",
-      "last_name": "BN",
-      "address": "42 Morrow Lane",
-      "postal_code": "560001",
-      "city": "Bengaluru",
-      "email": "niveditha@example.com"
+      "last_name": "Customer",
+      "address": "100 Test Lane",
+      "postal_code": "00000",
+      "city": "Test City",
+      "email": "customer@example.com"
     }
   },
   "expected": {
@@ -89,6 +90,7 @@
     "login_error_invalid": "Username and password do not match any user in this service",
     "login_error_empty": "Username is required",
     "registration_success_contains": "Registration successful",
+    "registration_password_mismatch": "Passwords do not match.",
     "checkout_error_first_name": "Error: First Name is required"
   }
 }

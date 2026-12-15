@@ -75,16 +75,49 @@ async function loadProject(){
 
 async function loadCases(){
   try{
-    const data=await fetchJson("/api/test-cases");
-    state.cases=(data.test_cases||[]).map(tc=>({...tc,status:"Pending",duration:0,error_message:""}));
+    const [data,latest]=await Promise.all([fetchJson("/api/test-cases"),fetchJson("/api/latest-results")]);
+    const latestById=new Map((latest.test_cases||[]).map(result=>[result.test_case_id,result]));
+    state.cases=(data.test_cases||[]).map(tc=>{
+      const result=latestById.get(tc.test_id);
+      return {...tc,...(result||{}),test_id:tc.test_id,name:tc.name,module:tc.module,nodeid:tc.nodeid,status:result?.status||"Pending",duration:result?.duration||0,error_message:result?.error_message||""};
+    });
     document.getElementById("suiteTotalCount").textContent=state.cases.length;
-    document.getElementById("suiteCompleted").textContent=`0 / ${state.cases.length}`;
+    const completed=state.cases.filter(tc=>["Passed","Failed","Skipped"].includes(tc.status)).length;
+    const passed=state.cases.filter(tc=>tc.status==="Passed").length;
+    const failed=state.cases.filter(tc=>tc.status==="Failed").length;
+    const skipped=state.cases.filter(tc=>tc.status==="Skipped").length;
+    document.getElementById("suiteTotalCount").textContent=state.cases.length;
+    document.getElementById("suiteCompleted").textContent=`${completed} / ${state.cases.length}`;
+    document.getElementById("suitePassed").textContent=passed;
+    document.getElementById("suiteFailed").textContent=failed;
+    document.getElementById("suiteSkipped").textContent=skipped;
+    document.getElementById("suiteProgress").style.width=`${state.cases.length?Math.round(completed/state.cases.length*100):0}%`;
+    document.getElementById("suitePassBar").style.width=`${state.cases.length?passed/state.cases.length*100:0}%`;
+    document.getElementById("suiteFailBar").style.width=`${state.cases.length?failed/state.cases.length*100:0}%`;
+    document.getElementById("suiteSkipBar").style.width=`${state.cases.length?skipped/state.cases.length*100:0}%`;
+    if(latest.overall_journey?.status){
+      const overall=latest.overall_journey;
+      document.getElementById("suiteStatus").textContent=overall.status;
+      document.getElementById("suiteStatus").className=`status-pill status-${overall.status}`;
+      document.getElementById("suiteDuration").textContent=duration(overall.duration);
+      document.getElementById("currentTestName").textContent=overall.failed_stage?`Customer journey stopped at ${overall.failed_stage}`:"12-stage customer journey";
+      document.getElementById("currentTestStatus").textContent=overall.status;
+      document.getElementById("currentTestStatus").className=`status-pill status-${overall.status}`;
+      document.getElementById("currentTestDescription").textContent=overall.failure_reason||"Latest result from the complete ordered journey.";
+      document.getElementById("currentTestAction").textContent=overall.failed_stage?"Execution stopped at the failed stage.":"All 12 stages completed.";
+      document.getElementById("currentExpectedResult").textContent="All 12 ordered customer journey stages pass.";
+      document.getElementById("currentActualResult").textContent=overall.status==="Passed"?"All 12 stages passed.":overall.failure_reason||overall.status;
+      const error=document.getElementById("currentTestError");
+      error.textContent=overall.failure_reason||"";
+      error.classList.toggle("hidden",!error.textContent);
+    }
     populateCategoryFilter();renderCases();renderRunnerCases();
   }catch(error){toast(`Failed to load test cases: ${error.message}`,"error")}
 }
 function categoryFromTest(tc){
   const n=tc.name.toLowerCase();
-  if(n.includes("login"))return "Authentication";
+  if(n.includes("login")||n.includes("registration"))return "Authentication";
+  if(n.includes("browse")||n.includes("search")||n.includes("sort"))return "Catalogue";
   if(n.includes("cart")||n.includes("product"))return "Cart";
   if(n.includes("checkout")||n.includes("order"))return "Checkout";
   if(n.includes("logout"))return "Session";
@@ -110,7 +143,7 @@ function renderCases(){
 }
 function renderRunnerCases(){
   const body=document.getElementById("runnerCasesBody");
-  const activeTest=(state.run?.tests||[]).find(test=>test.status==="Running")||[...(state.run?.tests||[])].reverse().find(test=>["Passed","Failed","Skipped"].includes(test.status));
+  const activeTest=(state.run?.tests||[]).find(test=>test.status==="Running")||[...(state.run?.tests||[])].find(test=>test.status==="Failed")||[...(state.run?.tests||[])].reverse().find(test=>test.status==="Passed");
   const activeId=activeTest?.test_id;
   body.innerHTML=state.cases.length?state.cases.map(tc=>{
     const active=tc.test_id===activeId;
@@ -125,7 +158,7 @@ function renderRunnerCases(){
     const screenshot=tc.screenshot&&state.run?.run_id
       ?`<a class="table-action" href="/api/test-runs/${encodeURIComponent(state.run.run_id)}/screenshots/${encodeURIComponent(tc.screenshot)}" target="_blank" rel="noopener">View</a>`
       :"-";
-    const runAction=state.run?.demo_mode?"-":`<button class="table-action" onclick='runIndividual("${esc(tc.nodeid)}","${esc(tc.test_id)}")'>Run</button>`;
+    const runAction="-";
     return `<tr class="${active?"active-test-row":""}"><td><strong>${esc(tc.test_id)}</strong></td><td><strong>${esc(tc.name)}</strong><div class="mono" style="color:var(--secondary);font-size:10.5px">${esc(tc.module||"")}</div></td><td>${esc(tc.description||"-")}</td><td>${pill(tc.status)}</td><td>${esc(tc.current_action||"-")}</td><td>${esc(tc.expected_result||"-")}</td><td class="${tc.error_message?"result-error":""}" title="${esc(tc.actual_result||tc.error_message||"")}">${esc(actual)}</td><td>${screenshot}</td><td class="mono">${tc.duration?`${Number(tc.duration).toFixed(2)}s`:"-"}</td><td>${runAction}</td></tr>`;
   }).join(""):`<tr><td colspan="10" class="empty-cell">No test cases were returned by the backend.</td></tr>`;
 }
@@ -139,6 +172,16 @@ window.openCase=testId=>{
 async function loadLatest(){
   try{
     const data=await fetchJson("/api/latest-results");
+    const openReport=document.getElementById("latestHtmlOpen");
+    const downloadReport=document.getElementById("latestHtmlDownload");
+    if(data.report_available){
+      openReport.href=data.report_url;openReport.classList.remove("disabled");
+      downloadReport.href=data.report_url;downloadReport.classList.remove("disabled");
+      const runnerReport=document.getElementById("suiteReportLink");
+      runnerReport.href=data.report_url;runnerReport.classList.remove("hidden");
+    }else{
+      openReport.classList.add("disabled");downloadReport.classList.add("disabled");
+    }
     const total=data.total||data.test_cases?.length||0,passed=data.passed||0,failed=data.failed||0,skipped=data.skipped||0;
     document.getElementById("kpiPassed").textContent=passed;
     document.getElementById("kpiFailed").textContent=failed;
@@ -263,7 +306,7 @@ async function runPytest(nodeid=null,demoMode=false){
     document.getElementById("suiteStatus").textContent="Running";document.getElementById("suiteStatus").className="status-pill status-Running";
     document.getElementById("runSuiteBtn").disabled=true;document.getElementById("runDemoBtn").disabled=true;
     document.getElementById(demoMode?"demoSpinner":"suiteSpinner").classList.remove("hidden");
-    document.getElementById("suiteModeLabel").textContent=demoMode?"Presentation demo · account lifecycle, then one shopping login":"Independent 13-case Pytest regression suite";
+    document.getElementById("suiteModeLabel").textContent=demoMode?"Visible demo · one continuous customer session":"Atomic 12-stage customer journey";
     document.getElementById("suiteReportLink").classList.add("hidden");
     state.run=null;state.suiteScreenshotSignature=null;
     document.getElementById("suiteScreenshots").innerHTML='<div class="empty-inline">Failure screenshots will appear here.</div>';
@@ -281,10 +324,10 @@ async function runPytest(nodeid=null,demoMode=false){
     await pollSuite(response.run_id);
   }catch(error){toast(error.message,"error")}
 }
-window.runIndividual=(nodeid,id)=>runPytest(nodeid);
 function renderSuiteState(run){
   state.run=run;
   const tests=run.tests||[];
+  const overall=run.overall_journey||{};
   const previousByNodeid=new Map(state.cases.map(tc=>[tc.nodeid,tc]));
   state.cases=tests.map(result=>({
     ...(previousByNodeid.get(result.nodeid)||{}),
@@ -296,10 +339,10 @@ function renderSuiteState(run){
     screenshot:result.screenshot||null
   }));
   renderCases();renderRunnerCases();
-  const activeTest=tests.find(test=>test.status==="Running")||[...tests].reverse().find(test=>["Passed","Failed","Skipped"].includes(test.status));
+  const activeTest=tests.find(test=>test.status==="Running")||tests.find(test=>test.status==="Failed")||[...tests].reverse().find(test=>test.status==="Passed");
   document.getElementById("currentTestStatus").textContent=activeTest?.status||"Pending";
   document.getElementById("currentTestStatus").className=`status-pill status-${activeTest?.status||"Pending"}`;
-  document.getElementById("currentTestName").textContent=activeTest?`${activeTest.test_id} · ${activeTest.name}`:"No test is running";
+  document.getElementById("currentTestName").textContent=overall.failed_stage?`Customer journey stopped at ${overall.failed_stage}`:activeTest?`${activeTest.test_id} · ${activeTest.name}`:"No test is running";
   document.getElementById("currentTestDescription").textContent=activeTest?.description||"Waiting for execution.";
   document.getElementById("currentTestAction").textContent=activeTest?.current_action||"Waiting for execution.";
   document.getElementById("currentExpectedResult").textContent=activeTest?.expected_result||"-";
@@ -325,12 +368,12 @@ function renderSuiteState(run){
   document.getElementById("suitePassBar").style.width=`${total?c.passed/total*100:0}%`;
   document.getElementById("suiteFailBar").style.width=`${total?c.failed/total*100:0}%`;
   document.getElementById("suiteSkipBar").style.width=`${total?c.skipped/total*100:0}%`;
-  const label=run.status==="Running"?"Running":run.status==="Error"?"Error":c.failed?"Failed":"Completed";
+  const label=run.status==="Running"?"Running":run.status==="Error"?"Error":overall.status==="Passed"?"Passed":overall.status==="Failed"||c.failed?"Failed":"Completed";
   document.getElementById("suiteStatus").textContent=label;
   document.getElementById("suiteStatus").className=`status-pill status-${label==="Failed"?"Failed":label==="Error"?"Error":label==="Running"?"Running":"Completed"}`;
   document.getElementById("runSuiteBtn").disabled=run.status==="Running";
   document.getElementById("runDemoBtn").disabled=run.status==="Running";
-  document.getElementById("suiteModeLabel").textContent=run.demo_mode?"Presentation demo · account lifecycle, then one shopping login":"Independent 13-case Pytest regression suite";
+  document.getElementById("suiteModeLabel").textContent=run.demo_mode?"Visible demo · one continuous customer session":"Atomic 12-stage customer journey";
   document.getElementById("suiteSpinner").classList.toggle("hidden",run.status!=="Running"||run.demo_mode);
   document.getElementById("demoSpinner").classList.toggle("hidden",run.status!=="Running"||!run.demo_mode);
   document.getElementById("suiteRunId").textContent=run.run_id||"";
@@ -352,6 +395,9 @@ async function restoreLatestSuite(){
     :state.suiteHistory.find(run=>run.report_available);
   if(!latest||!latest.run_id||!state.cases.length)return;
   const run=await fetchJson(`/api/test-runs/${encodeURIComponent(latest.run_id)}`);
+  const expectedIds=state.cases.map(test=>test.test_id);
+  const runIds=(run.tests||[]).map(test=>test.test_id);
+  if(expectedIds.length!==runIds.length||expectedIds.some((id,index)=>id!==runIds[index]))return;
   renderSuiteState(run);
   if(run.status==="Running"){
     state.suiteRunId=run.run_id;
@@ -390,7 +436,6 @@ function renderSuiteReports(){
   const body=document.getElementById("suiteReportBody");
   const rows=state.suiteHistory.filter(h=>h.report_available);
   body.innerHTML=rows.length?rows.map(h=>`<tr><td class="mono">${esc(h.run_id)}</td><td>${esc(formatDate(h.timestamp))}</td><td class="mono">${duration(h.duration)}</td><td>${h.passed||0}</td><td>${h.failed||0}</td><td><a class="table-action" href="/api/test-runs/${encodeURIComponent(h.run_id)}/report" target="_blank" rel="noopener">Open report</a></td></tr>`).join(""):`<tr><td colspan="6" class="empty-cell">No persisted suite reports with HTML output.</td></tr>`;
-  if(rows.length)setupSuiteReport(rows[0].run_id);
 }
 function renderTrend(){
   const runs=[...state.suiteHistory].reverse().slice(-8);

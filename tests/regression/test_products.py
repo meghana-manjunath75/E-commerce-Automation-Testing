@@ -1,4 +1,4 @@
-"""Independent catalogue regression cases (TC04 and TC05)."""
+"""Legacy standalone catalogue regression cases, separate from the journey suite."""
 
 from utils.storefront_scenarios import (
     tc04_browse_catalogue,

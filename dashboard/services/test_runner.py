@@ -11,6 +11,7 @@ import time
 import uuid
 
 from dashboard.services.test_discovery import discover_test_cases
+from utils.report_exporter import export_html_report
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 REPORTS_DIR = PROJECT_ROOT / "reports"
@@ -50,6 +51,8 @@ class TestRunManager:
         with self._lock:
             if self._active_run_id is not None:
                 return False, f"A test run ({self._active_run_id}) is already in progress.", self._active_run_id
+            if nodeid:
+                return False, "The customer journey is atomic; individual stages cannot run separately.", None
 
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             run_id = f"run_{timestamp}_{uuid.uuid4().hex[:6]}"
@@ -59,15 +62,15 @@ class TestRunManager:
             run_screenshots_dir.mkdir(parents=True, exist_ok=True)
 
             discovered = discover_test_cases(demo_mode=demo_mode)
-            if nodeid:
-                discovered = [tc for tc in discovered if tc["nodeid"] == nodeid]
             initial_tests = [
                 {
                     "nodeid": tc["nodeid"],
+                    "pytest_nodeid": tc["pytest_nodeid"],
                     "test_id": tc["test_id"],
                     "name": tc["name"],
                     "module": tc["module"],
                     "description": tc["description"],
+                    "expected_result": tc["expected_result"],
                     "status": "Pending",
                     "duration": 0.0,
                     "current_action": "",
@@ -129,8 +132,8 @@ class TestRunManager:
         if demo_mode:
             cmd.append("--demo")
             cmd.append("demo_mode/test_journey.py")
-        elif nodeid:
-            cmd.append(nodeid)
+        else:
+            cmd.append("tests/customer_journey/test_customer_journey.py")
 
         start_monotonic = time.monotonic()
         exit_code = -1
@@ -155,16 +158,34 @@ class TestRunManager:
             if results_file.exists():
                 parsed = json.loads(results_file.read_text(encoding="utf-8"))
                 tests = parsed.get("tests", run_info["tests"])
+                overall_journey = parsed.get("overall_journey")
+                if overall_journey is not None:
+                    export_html_report(
+                        tests,
+                        report_file,
+                        overall_journey,
+                        screenshot_url_prefix=(
+                            f"/api/test-runs/{run_id}/screenshots"
+                        ),
+                    )
             else:
                 tests = run_info["tests"]
+                overall_journey = None
                 run_info["error"] = stdout_data[-1000:] if stdout_data else "Pytest exited without generating results."
 
-            final_status = "Completed" if exit_code in (0, 1) else "Error"
+            final_status = (
+                "Failed"
+                if overall_journey and overall_journey.get("status") == "Failed"
+                else "Completed"
+                if exit_code == 0
+                else "Error"
+            )
             with self._lock:
                 run_info["status"] = final_status
                 run_info["finished_at"] = datetime.now(timezone.utc).isoformat()
                 run_info["duration"] = total_duration
                 run_info["tests"] = tests
+                run_info["overall_journey"] = overall_journey
                 self._append_history(run_info, exit_code)
         except Exception as exc:
             with self._lock:
@@ -195,6 +216,8 @@ class TestRunManager:
             "failed": counts["failed"],
             "skipped": counts["skipped"],
             "report_available": Path(run_info["report_path"]).exists(),
+            "overall_status": run_info.get("overall_journey", {}).get("status"),
+            "failed_stage": run_info.get("overall_journey", {}).get("failed_stage"),
         }
         history.insert(0, history_entry)
         HISTORY_FILE.write_text(json.dumps(history, indent=2), encoding="utf-8")
@@ -202,9 +225,9 @@ class TestRunManager:
     @staticmethod
     def _compute_counts(tests: list[dict]) -> dict[str, int]:
         total = len(tests)
-        passed = sum(1 for t in tests if t.get("status") == "Passed")
-        failed = sum(1 for t in tests if t.get("status") == "Failed")
-        skipped = sum(1 for t in tests if t.get("status") == "Skipped")
+        passed = sum(1 for t in tests if t.get("status") in {"Passed", "PASS"})
+        failed = sum(1 for t in tests if t.get("status") in {"Failed", "FAIL"})
+        skipped = sum(1 for t in tests if t.get("status") in {"Skipped", "SKIPPED"})
         running = sum(1 for t in tests if t.get("status") == "Running")
         completed = passed + failed + skipped
         return {
@@ -224,10 +247,12 @@ class TestRunManager:
             if run_info is not None:
                 results_file = Path(run_info["results_file"])
                 tests = run_info["tests"]
+                overall_journey = run_info.get("overall_journey")
                 if results_file.exists():
                     try:
                         parsed = json.loads(results_file.read_text(encoding="utf-8"))
                         tests = parsed.get("tests", tests)
+                        overall_journey = parsed.get("overall_journey", overall_journey)
                     except json.JSONDecodeError:
                         pass
                 counts = self._compute_counts(tests)
@@ -244,7 +269,9 @@ class TestRunManager:
                     "duration": elapsed,
                     "counts": counts,
                     "tests": tests,
+                    "overall_journey": overall_journey,
                     "report_available": Path(run_info["report_path"]).exists(),
+                    "overall_journey": run_info.get("overall_journey"),
                     "error": run_info.get("error"),
                 }
 
@@ -255,6 +282,7 @@ class TestRunManager:
         parsed = json.loads(results_file.read_text(encoding="utf-8"))
         tests = parsed.get("tests", [])
         counts = self._compute_counts(tests)
+        overall_journey = parsed.get("overall_journey")
         started_at = parsed.get("started_at")
         finished_at = parsed.get("finished_at")
         duration = 0.0
@@ -265,7 +293,7 @@ class TestRunManager:
             )
         return {
             "run_id": run_id,
-            "status": "Completed",
+            "status": "Failed" if overall_journey and overall_journey.get("status") == "Failed" else "Completed",
             "demo_mode": False,
             "started_at": started_at,
             "finished_at": finished_at,
@@ -273,6 +301,7 @@ class TestRunManager:
             "counts": counts,
             "tests": tests,
             "report_available": (RUNS_REPORTS_DIR / run_id / "report.html").exists(),
+            "overall_journey": overall_journey,
             "error": None,
         }
 

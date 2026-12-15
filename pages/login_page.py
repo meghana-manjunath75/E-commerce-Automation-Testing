@@ -33,10 +33,15 @@ class LoginPage(BasePage):
         self.enter_password(password)
         self.click_login()
 
+    def open(self, url: str) -> None:
+        """Navigate directly to the sign-in form."""
+        self.driver.get(url)
+        self.wait.until(lambda driver: driver.find_elements(*self.LOGIN_BUTTON))
+
     def open_from_homepage(self) -> None:
         """Open sign-in from the storefront homepage account link."""
         self.click(self.HOME_ACCOUNT_LINK)
-        self.wait.until(lambda driver: driver.current_url.endswith("/login"))
+        self.wait.until(lambda driver: "/login" in driver.current_url)
 
     def get_error_message(self) -> str:
         """Return the displayed login error text."""

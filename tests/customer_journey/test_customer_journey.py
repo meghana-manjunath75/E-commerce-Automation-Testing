@@ -1,0 +1,13 @@
+"""Primary end-to-end test: one newly registered customer, one browser session."""
+
+from utils.customer_journey import CustomerJourney, JourneyReporter
+
+
+def test_tc01_to_tc12_customer_journey(journey_driver, test_data):
+    """Run all 12 customer journey stages in their real-world shopping sequence."""
+    reporter = JourneyReporter(journey_driver, test_data)
+    journey_driver._journey_reporter = reporter
+    CustomerJourney(journey_driver, test_data, reporter).execute()
+
+    assert reporter.status == "Passed"
+    assert all(stage["status"] == "Passed" for stage in reporter.stages)

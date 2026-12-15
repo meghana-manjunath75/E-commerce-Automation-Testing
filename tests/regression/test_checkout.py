@@ -1,4 +1,4 @@
-"""Independent checkout regression cases (TC09 through TC11)."""
+"""Legacy standalone checkout regression cases, separate from the journey suite."""
 
 from utils.storefront_scenarios import (
     tc09_proceed_to_checkout,

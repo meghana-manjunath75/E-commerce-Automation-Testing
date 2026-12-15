@@ -1,5 +1,20 @@
 [
   {
+    "run_id": "run_20261215_155051_82856a",
+    "timestamp": "2026-12-15T10:20:52.443513+00:00",
+    "finished_at": "2026-12-15T10:24:38.037246+00:00",
+    "status": "Completed",
+    "exit_code": 0,
+    "duration": 223.88,
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "report_available": true,
+    "overall_status": "Passed",
+    "failed_stage": null
+  },
+  {
     "run_id": "run_20261214_103636_cd8bf3",
     "timestamp": "2026-12-14T05:06:36.670381+00:00",
     "finished_at": "2026-12-14T05:27:11.185502+00:00",

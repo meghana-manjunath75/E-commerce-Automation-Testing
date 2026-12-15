@@ -15,6 +15,8 @@ class InventoryPage(BasePage):
     INVENTORY_ITEMS = (By.CSS_SELECTOR, "[data-test='inventory-item']")
     ITEM_NAME = (By.CSS_SELECTOR, "[data-test='inventory-item-name']")
     ITEM_PRICE = (By.CSS_SELECTOR, "[data-test='inventory-item-price']")
+    ITEM_CATEGORY = (By.CSS_SELECTOR, ".product-category")
+    EMPTY_STATE = (By.CSS_SELECTOR, ".empty-state")
     SORT_DROPDOWN = (By.CSS_SELECTOR, "[data-test='product-sort-container']")
     CART_BADGE = (By.CSS_SELECTOR, "[data-test='shopping-cart-badge']")
     CART_LINK = (By.CSS_SELECTOR, "[data-test='shopping-cart-link']")
@@ -35,23 +37,41 @@ class InventoryPage(BasePage):
         """Return the page heading text (e.g., 'Products')."""
         return self.get_text(self.PAGE_HEADING)
 
+    def open_catalogue(self, base_url: str) -> None:
+        """Navigate to the complete product catalogue."""
+        self.driver.get(base_url.rstrip("/") + "/inventory.html")
+        self.wait.until(EC.presence_of_element_located(self.PAGE_HEADING))
+        self._record_step("Opened the product catalogue.")
+        self._pause_if_demo("navigation_pause_ms")
+
     def get_product_count(self) -> int:
         """Return the number of visible products on the inventory page."""
-        self.wait.until(EC.presence_of_all_elements_located(self.INVENTORY_ITEMS))
+        self.wait.until(
+            lambda driver: driver.find_elements(*self.INVENTORY_ITEMS)
+            or driver.find_elements(*self.EMPTY_STATE)
+        )
         return len(self.driver.find_elements(*self.INVENTORY_ITEMS))
 
     def get_product_names(self) -> list[str]:
         """Return all product names in their current display order."""
-        self.wait.until(EC.presence_of_all_elements_located(self.ITEM_NAME))
+        self.get_product_count()
         return [el.text.strip() for el in self.driver.find_elements(*self.ITEM_NAME)]
 
     def get_product_prices(self) -> list[float]:
         """Return all product prices as floats in their current display order."""
-        self.wait.until(EC.presence_of_all_elements_located(self.ITEM_PRICE))
+        self.get_product_count()
         return [
             float(el.text.strip().replace("$", ""))
             for el in self.driver.find_elements(*self.ITEM_PRICE)
         ]
+
+    def get_product_categories(self) -> list[str]:
+        """Return the displayed category of each product card."""
+        self.get_product_count()
+        return [el.text.strip() for el in self.driver.find_elements(*self.ITEM_CATEGORY)]
+
+    def is_no_results_displayed(self) -> bool:
+        return self.is_visible(self.EMPTY_STATE)
 
     def sort_by_visible_text(self, option_text: str) -> None:
         """Select a sort option from the product sort dropdown."""
@@ -69,7 +89,14 @@ class InventoryPage(BasePage):
         self.type_text(self.SEARCH_INPUT, query)
         self.click(self.SEARCH_BUTTON)
         self.wait.until(EC.url_contains("q="))
-        self.wait.until(EC.presence_of_all_elements_located(self.ITEM_NAME))
+        self.get_product_count()
+
+    def filter_by_category(self, category: str) -> None:
+        """Apply one category filter from the catalogue filter panel."""
+        Select(self.wait_for_visible(self.CATEGORY_FILTER)).select_by_visible_text(category)
+        self.click((By.CSS_SELECTOR, ".filter-form button[type='submit']"))
+        self.wait.until(lambda driver: "category=" in driver.current_url)
+        self.get_product_count()
 
     def filter_and_sort(
         self,

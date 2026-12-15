@@ -4,7 +4,7 @@
 **Morrow Market Demo Store and Selenium Regression Suite**
 
 ## 2. Abstract
-This project includes a locally hosted, responsive demo storefront and a modular browser-automation framework using Python, Selenium WebDriver, and Pytest. The 13-case independent regression suite targets the local storefront at `http://127.0.0.1:3000/`; test inputs, credentials, registration data, product names, sorting options, checkout details, and expected messages are externalized in JSON. A separate 15-step headed presentation flow demonstrates registration, login/logout, and a continuous shopping journey.
+This project includes a locally hosted, responsive demo storefront and a Selenium/Pytest framework. Its primary suite is one atomic end-to-end Pytest test that reports 12 customer journey stages in order, registering one unique account, signing in once, and reusing the same browser session through checkout and logout. The visible demo invokes the same journey implementation.
 
 ## 3. Problem Statement
 Manual regression testing of e-commerce web applications (authentication, catalog sorting, cart state management, checkout validation, and session logout) is repetitive, time-consuming, and error-prone. Hardcoding test data or selectors inside test scripts further reduces maintainability when UI elements or test inputs change.
@@ -12,11 +12,11 @@ Manual regression testing of e-commerce web applications (authentication, catalo
 ## 4. Objectives
 - Automate end-to-end functional test scenarios for an e-commerce web application using real Chrome browser interactions.
 - Separate test logic, page locators, and test data using the Page Object Model and an external JSON data source.
-- Reset store state between tests and use explicit synchronization waits in the suite-wide browser session.
+- Preserve one browser and authenticated session throughout the customer journey.
 - Generate clear execution reports (terminal + self-contained HTML) and capture screenshots automatically on failures.
 
 ## 5. Scope
-The storefront is an original local demo application, not a payment or fulfillment service. The independent suite covers `TC01`–`TC13`: valid, invalid, and empty login; catalogue navigation and sorting; cart add/remove and contents; checkout progression, validation and completion; logout; and repeat-safe new-user registration.
+The storefront is an original local demo application, not a payment or fulfillment service. The primary journey is `TC01` registration, `TC02` login, `TC03` product browsing, `TC04` category filtering, `TC05` search, `TC06` price sorting, `TC07` cart addition, `TC08` cart updates/removal, `TC09` checkout details, `TC10` checkout validation, `TC11` order completion, and `TC12` logout. Legacy independent regression cases remain in `tests/regression/` and are intentionally excluded from default collection.
 
 ## 6. Tools and Technologies
 - **Language:** Python 3.14
@@ -36,10 +36,10 @@ The storefront is an original local demo application, not a payment or fulfillme
 ## 8. Architecture
 The framework follows a layered architecture:
 1. **External Data Layer (`config/test_data.json`, `utils/config_reader.py`):** Stores all URLs, browser settings, credentials, product names, checkout inputs, and expected assertions outside the code.
-2. **Fixture & Reporting Layer (`conftest.py`):** Manages one Chrome WebDriver session per suite, resets the store between tests, loads session-wide test data, and captures screenshots on test failures.
+2. **Fixture & Reporting Layer (`conftest.py`):** Creates one Chrome WebDriver for the complete journey, preserves browser state, captures failure screenshots, and exports per-stage results.
 3. **Demo store (`demo_app/`):** FastAPI routes render the storefront and process sign-in, registration, catalog, wishlist, cart, and demo-checkout actions. CSS and small interaction helpers are in `demo_app/static/`.
 4. **Page Object Layer (`pages/`):** `BasePage` provides shared explicit-wait helpers (`WebDriverWait`), while `LoginPage`, `InventoryPage`, `CartPage`, and `CheckoutPage` encapsulate stable storefront selectors and user actions.
-5. **Test Layer (`tests/`):** Contains 13 independent Pytest cases. The separate `demo_mode/test_journey.py` reuses one headed browser for the ordered presentation flow.
+5. **Test Layer (`tests/customer_journey/`):** One Pytest test calls 12 named page-object journey steps. `demo_mode/test_journey.py` invokes the exact same journey for visible presentation.
 
 ## 9. Folder Structure
 ```text
@@ -60,11 +60,10 @@ e-commerce automation/
 │   ├── checkout_page.py
 │   └── registration_page.py
 ├── tests/
-│   ├── test_login.py
-│   ├── test_products.py
-│   ├── test_cart.py
-│   ├── test_checkout.py
-│   └── test_registration.py
+│   ├── customer_journey/
+│   │   └── test_customer_journey.py
+│   └── regression/               # legacy standalone cases; run explicitly
+│       └── test_*.py
 ├── demo_mode/
 │   └── test_journey.py
 ├── utils/
@@ -103,31 +102,31 @@ All runtime settings and test data live in `config/test_data.json`:
 To watch tests execute visibly in Chrome without editing JSON, pass `--headed` at the command line.
 
 ## 12. How to Execute Tests
-Run the independent 13-case regression suite:
+Run the complete 12-stage customer journey in headless Chrome:
 ```powershell
-.\venv\Scripts\python -m pytest -v --headed
+.\.venv\Scripts\python.exe run_tests.py
 ```
 
-Run the ordered presentation demo in visible Chrome:
+Run the same journey in visible Chrome with presentation pacing:
 ```powershell
-.\venv\Scripts\python -m pytest -v --headed --demo demo_mode\test_journey.py
+.\.venv\Scripts\python.exe run_demo.py
 ```
 
-The demo pacing is configurable; defaults are 80 ms per typed character, 1000 ms per action, 1200 ms after navigation, and 2000 ms to hold each result:
+The visible demo accepts pacing options, for example:
 ```powershell
-.\venv\Scripts\python -m pytest -v --headed --demo --typing-ms=80 --pause-ms=1000 --page-pause-ms=1200 --result-hold-ms=2000 demo_mode\test_journey.py
+.\.venv\Scripts\python.exe run_demo.py --typing-ms 80 --pause-ms 1000 --page-pause-ms 1200 --hold-ms 2000
 ```
-The same workflows are available from the dashboard's **Run full regression suite** and **Run presentation demo** buttons.
+The dashboard offers **Run customer journey** and **Run visible demo**. Stages are individually reported but cannot be run independently because they share state.
 
 ## 13. How to Generate Reports
-Run Pytest with `pytest-html` to generate a self-contained report in `reports/report.html`:
+Runs generate stage-level JSON and Excel data plus an HTML journey report:
 ```powershell
-.\venv\Scripts\pytest -v --html=reports/report.html --self-contained-html
+.\.venv\Scripts\python.exe run_tests.py
 ```
-If any test fails, a unique timestamped PNG screenshot is saved in `screenshots/` and embedded into `reports/report.html`.
+See `test-results/latest.json`, `reports/test_cases_results.xlsx`, and `reports/customer_journey_report.html`. Dashboard executions also preserve run-specific reports and failure screenshots under `reports/runs/` and `screenshots/runs/`. Historical run folders are not overwritten.
 
 ## 13.1 AI-Powered Natural Language Web Application Testing Agent
-In addition to the 13-case local storefront Pytest suite, this project includes an **AI-Powered Natural Language Web Application Testing Agent** (`agent/` + `dashboard/`).
+In addition to the 12-stage local storefront customer journey, this project includes an **AI-Powered Natural Language Web Application Testing Agent** (`agent/` + `dashboard/`).
 
 ### LLM API Configuration (Environment Variables)
 The natural-language planner (`agent/planner.py`) supports any OpenAI-compatible chat-completions API provider via environment variables (never exposed to the frontend):
@@ -164,43 +163,43 @@ Or start them manually in separate terminals:
 - `GET /api/execution/{execution_id}/screenshots` — Returns captured PNG screenshots
 - `GET /api/history` — Returns persisted execution history (`reports/agent_history.json`)
 
-## 14. Final 13 Independent Test Cases
+## 14. Ordered Customer Journey
 | ID | Test file | Coverage |
 |---|---|---|
-| TC01 | `tests/test_login.py` | Valid user login |
-| TC02 | `tests/test_login.py` | Invalid login credentials |
-| TC03 | `tests/test_login.py` | Empty login credentials |
-| TC04 | `tests/test_products.py` | Navigate to product catalogue |
-| TC05 | `tests/test_products.py` | Sort products by price low to high |
-| TC06 | `tests/test_cart.py` | Add a product and validate cart count |
-| TC07 | `tests/test_cart.py` | Remove product and verify empty cart |
-| TC08 | `tests/test_cart.py` | Verify selected products and quantities |
-| TC09 | `tests/test_checkout.py` | Proceed to checkout with valid data |
-| TC10 | `tests/test_checkout.py` | Validate required checkout fields |
-| TC11 | `tests/test_checkout.py` | Complete checkout and verify confirmation |
-| TC12 | `tests/test_login.py` | Logout and verify return to login |
-| TC13 | `tests/test_registration.py` | Register a unique user and verify sign-in |
+| TC01 | `tests/customer_journey/test_customer_journey.py` | Register a unique account; verify required, invalid email, and password-match validation |
+| TC02 | Same atomic test | Reject invalid/empty login, then sign in once with the new account |
+| TC03 | Same atomic test | Browse products and inspect names/prices |
+| TC04 | Same atomic test | Filter and verify selected category |
+| TC05 | Same atomic test | Search match and no-results behavior |
+| TC06 | Same atomic test | Verify low-to-high and high-to-low sorting |
+| TC07 | Same atomic test | Add two products and verify cart count/content |
+| TC08 | Same atomic test | Verify prices/totals, increase quantity, remove a product |
+| TC09 | Same atomic test | Continue with retained cart and enter delivery information |
+| TC10 | Same atomic test | Validate missing required information and continue |
+| TC11 | Same atomic test | Review summary and place demo order |
+| TC12 | Same atomic test | Logout and verify protected account route redirects |
 
-## 15. Expected and Actual Results
-The independent suite was run in headed Chrome: **13 passed, 0 failed**. The presentation flow was run in headed Chrome: **15 passed, 0 failed**. Both reports were generated at `reports/validation_13_case.html` and `reports/validation_presentation_demo.html`. See [test_results.md](test_results.md) for the exact run summaries.
+## 15. Execution Results
+The latest actual run is recorded in `test-results/latest.json`, including an overall journey verdict, per-stage durations, skipped stages after failures, and the failed stage/reason when applicable. Do not treat older historical suite summaries as current results.
 
 ## 15.1 Presentation Demo Mode
-The ordered flow is implemented in `demo_mode/test_journey.py`. It first registers a unique account, signs in with it, and signs out. It then starts a separate shopping journey, signs in once, and reuses the same visible Chrome session through catalogue search/filter/sort, product details, cart changes, checkout validation, and order confirmation.
+`demo_mode/test_journey.py` calls the same 12-step customer journey used by the normal suite. It registers first, signs in once, continues through catalog and cart operations, completes the demo checkout, logs out, then closes the single browser. It does not create a second shopping session.
 
 ```powershell
-.\venv\Scripts\python -m pytest -v --headed --demo demo_mode\test_journey.py
+.\.venv\Scripts\python.exe run_demo.py
 ```
 
 For video recording with the configured defaults:
 ```powershell
-.\venv\Scripts\python -m pytest -v --headed --demo --typing-ms=80 --pause-ms=1000 --page-pause-ms=1200 --result-hold-ms=2000 demo_mode\test_journey.py
+.\.venv\Scripts\python.exe run_demo.py --typing-ms 80 --pause-ms 1000 --page-pause-ms 1200 --hold-ms 2000
 ```
 
 ## 16. Limitations
 - Store accounts, cart contents, wishlist, and newsletter subscriptions use in-memory demo state and are cleared when the server restarts.
 - Checkout is for browser-testing only: it does not collect card details, process payments, or ship products.
 - Product imagery and optional typography are loaded from public CDNs; Selenium assertions do not depend on those resources.
-- Independent regression tests run sequentially and reset storefront state between cases. Presentation mode deliberately keeps one visible Chrome session across its ordered account and shopping steps; only that mode applies typing/action/navigation pacing.
+- The checkout form has no delivery-date control. The journey records that limitation and does not fabricate date selection.
+- Legacy standalone test files remain available for focused regression work, but default `pytest` and the dashboard run the atomic customer journey.
 
 ## 17. Future Enhancements
 - Parallel execution with `pytest-xdist` to reduce total runtime.
@@ -214,4 +213,4 @@ The framework demonstrates a clean, maintainable, and beginner-friendly Selenium
 - **External Data Requirement:** Satisfied via `config/test_data.json` and `utils/config_reader.py`; zero hardcoded inputs or expected strings in `tests/`.
 - **Page Object Model:** Satisfied via `pages/base_page.py`, `login_page.py`, `registration_page.py`, `inventory_page.py`, `cart_page.py`, and `checkout_page.py`.
 - **Browser Management:** Satisfied via `conftest.py` (`driver` fixture with Selenium Manager and safe `quit()` teardown).
-- **Real Assertions & Reporting:** Satisfied via explicit Pytest assertions, `pytest-html` output in `reports/report.html`, failure screenshot hook in `screenshots/`, and `test_results.md`.
+- **Real Assertions & Reporting:** Satisfied via explicit Pytest assertions, stage-level JSON/Excel/HTML reports, failure screenshots, and `test-results/latest.json`.

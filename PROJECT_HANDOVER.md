@@ -23,7 +23,7 @@ This is a local, browser-based software testing mini-project. It contains:
 - A Page Object Model for maintainable browser interaction.
 - External JSON test data.
 - A FastAPI dashboard that discovers and runs tests.
-- A 15-step visible browser presentation journey.
+- A visible presentation of the same 12-stage customer journey.
 - HTML, JSON, and Excel reports.
 - Screenshots for failed tests and AI-agent executions.
 - An optional natural-language testing agent with an allow-listed browser action plan.
@@ -61,7 +61,7 @@ The implementation separates:
 1. Demo application in `demo_app/`.
 2. Browser locators/actions in `pages/`.
 3. Test scenarios in `tests/`.
-4. Reusable scenario assertions in `utils/storefront_scenarios.py`.
+4. The primary ordered workflow in `utils/customer_journey.py`.
 5. Session and reporting configuration in `conftest.py`.
 6. Test data in `config/test_data.json`.
 7. Dashboard execution and history in `dashboard/`.
@@ -69,8 +69,8 @@ The implementation separates:
 ### 1.6 Project objectives
 
 - Develop a browser-testable local e-commerce website.
-- Automate 13 independent Morrow Market regression cases.
-- Demonstrate a continuous 15-step presentation journey.
+- Automate one complete 12-stage Morrow Market customer journey.
+- Demonstrate that exact journey in one continuous visible browser session.
 - Apply the Page Object Model.
 - Externalize test data and expected values in JSON.
 - Capture screenshots and generate HTML/JSON/Excel evidence.
@@ -153,18 +153,18 @@ flowchart TB
     subgraph SeleniumSuite["Pytest Selenium Framework"]
         Pytest[Pytest]
         Fixtures[conftest.py fixtures]
-        Tests[tests/test_*.py]
+        Tests[tests/customer_journey/test_customer_journey.py]
         DemoJourney[demo_mode/test_journey.py]
-        Scenarios[utils/storefront_scenarios.py]
+        Journey[utils/customer_journey.py]
         POM[pages/*.py]
         Config[config/test_data.json]
         Reports[JSON, Excel, HTML, screenshots]
         Pytest --> Fixtures
         Pytest --> Tests
         Pytest --> DemoJourney
-        Tests --> Scenarios
-        DemoJourney --> Scenarios
-        Scenarios --> POM
+        Tests --> Journey
+        DemoJourney --> Journey
+        Journey --> POM
         Fixtures --> Config
         Fixtures --> Chrome
         POM --> Chrome
@@ -228,14 +228,13 @@ Selenium creates a Chrome session in `conftest.py`. Page objects call WebDriver 
 Pytest:
 
 1. Loads test data through `test_data`.
-2. Starts one session-scoped Chrome session.
-3. Creates a clean login-page browser state for each independent test.
-4. Calls test functions and `utils/storefront_scenarios.py` workflows.
-5. Page objects interact with the demo.
-6. Assertions determine pass/fail.
-7. Hooks export JSON/Excel and capture failure screenshots.
+2. Starts one session-scoped Chrome browser and opens the storefront once.
+3. Runs one atomic test, `tests/customer_journey/test_customer_journey.py::test_tc01_to_tc12_customer_journey`.
+4. Calls the 12 named page-object workflows in customer order, without clearing cookies or authenticating again.
+5. Records each stage independently; a failure stops the sequence and marks later stages skipped.
+6. Exports stage-level JSON, Excel and HTML reports, plus failure screenshots.
 
-The session-scoped Chrome fixture means independent tests share a browser process but reset navigation/cookies per test. The presentation fixture intentionally preserves one browser session across ordered demo steps.
+The legacy independent test modules remain available for focused regression, but `pytest.ini` selects only the atomic customer journey by default. `demo_mode/test_journey.py` calls the same workflow with visible-browser pacing.
 
 ### 3.6 Dashboard interaction
 
@@ -291,7 +290,7 @@ sequenceDiagram
 | `demo_app/static/styles.css` | Storefront responsive styling |
 | `dashboard/app.py` | FastAPI dashboard application entry point |
 | `dashboard/api/routes.py` | REST/SSE API endpoints |
-| `dashboard/services/test_discovery.py` | AST-based test discovery for `tests/test_*.py` |
+| `dashboard/services/test_discovery.py` | Ordered TC01-TC12 stage discovery |
 | `dashboard/services/test_runner.py` | Background Pytest subprocess, status, history |
 | `dashboard/templates/index.html` | VerityQA dashboard markup |
 | `dashboard/static/css/styles.css` | Dashboard styling |
@@ -304,32 +303,30 @@ sequenceDiagram
 | `pages/product_page.py` | Product details and wishlist |
 | `pages/cart_page.py` | Cart items, quantities, remove, totals, checkout |
 | `pages/checkout_page.py` | Checkout form, overview, confirmation |
-| `tests/test_login.py` | TC01, TC02, TC03, TC12 |
-| `tests/test_products.py` | TC04, TC05 |
-| `tests/test_cart.py` | TC06, TC07, TC08 |
-| `tests/test_checkout.py` | TC09, TC10, TC11 |
-| `tests/test_registration.py` | TC13 |
-| `demo_mode/test_journey.py` | 15 ordered presentation steps |
+| `tests/customer_journey/test_customer_journey.py` | One atomic test invoking TC01-TC12 |
+| `utils/customer_journey.py` | Shared journey steps, stage metadata, and reporting state |
+| `tests/regression/` | Legacy independent regression cases, excluded from default collection |
+| `demo_mode/test_journey.py` | Same ordered journey with visible pacing |
 | `config/test_data.json` | URLs, credentials, products, checkout values, expected text |
 | `utils/config_reader.py` | Loads and returns external JSON |
 | `utils/storefront_scenarios.py` | Reusable scenario implementations shared by tests and demo |
-| `utils/report_exporter.py` | JSON and Excel exports |
+| `utils/report_exporter.py` | JSON, Excel, and stage-level HTML exports |
 | `agent/` | Optional natural-language planning and dynamic browser execution |
 | `conftest.py` | Chrome fixtures, CLI options, screenshots, JSON/Excel hooks |
-| `pytest.ini` | Test discovery from `tests/` |
+| `pytest.ini` | Default discovery restricted to `tests/customer_journey/` |
 | `run_tests.py` | Fast headless Pytest wrapper |
 | `run_demo.py` | Visible paced Pytest wrapper |
 | `start_project.ps1` | Starts the demo app and dashboard and opens Chrome |
 | `reports/` | HTML reports, run histories, JSON, Excel, server logs |
 | `screenshots/` | Failure and agent screenshots |
-| `test-results/latest.json` | Latest structured 13-case Pytest result |
+| `test-results/latest.json` | Latest stage-level results and overall journey outcome |
 | `test_results.md` | Verified execution summary |
 | `README.md` | User-facing setup and run guide |
 | `PROJECT_CONTEXT.md` | Project statement and high-level context |
 | `ARCHITECTURE.md` | Architecture/development notes; some sections are older than current source |
 | `IMPLEMENTATION.md` | Implementation verification notes; some sections describe earlier 12-case/SauceDemo material |
 
-Important repository note: `ARCHITECTURE.md`, `IMPLEMENTATION.md`, and some README text contain stale references to 12 SauceDemo cases or older routes. The executable source, current test files, and generated reports show the current 13-case local Morrow Market suite.
+`ARCHITECTURE.md` and `IMPLEMENTATION.md` contain older historical descriptions. Current default test discovery is the atomic 12-stage customer journey described in this document and in `README.md`.
 
 ## 5. Website Functionality
 
@@ -403,11 +400,11 @@ The browser is session-scoped. `_chrome_session` closes Chrome in fixture teardo
 
 `pytest.ini`:
 
-- Discovers tests under `tests/`
+- Default collection is restricted to `tests/customer_journey/`
 - Discovers files named `test_*.py`
 - Discovers functions beginning `test_`
 
-The suite is independent of test order. The presentation file is outside `tests/` and is therefore not included in normal suite discovery.
+The primary path is one atomic customer journey; explicit regression runs can target `tests/regression/`. The presentation file is invoked separately by `run_demo.py`.
 
 ### 6.3 Fixtures
 
@@ -415,9 +412,9 @@ The suite is independent of test order. The presentation file is outside `tests/
 |---|---|---|
 | `test_data` | session | Loads `config/test_data.json` once |
 | `_chrome_session` | session | Creates/closes shared Chrome |
-| `driver` | function | Resets cookies/navigation and provides clean login state |
-| `authenticated_driver` | function | Logs in before a shopping-focused test |
-| `demo_driver` | function | Keeps the presentation browser and demo state continuous |
+| `journey_driver` | function | Opens one browser and preserves cookies/session for all journey stages |
+| `driver` | function | Provides reset state to explicitly selected legacy regression tests |
+| `authenticated_driver` | function | Logs in for explicitly selected legacy shopping regression tests |
 
 Custom CLI options include `--headed`, `--demo`, `--typing-ms`, `--pause-ms`, `--page-pause-ms`, `--result-hold-ms`, and `--hold-ms`.
 
@@ -449,27 +446,26 @@ Chrome startup failures call `pytest.fail`. WebDriver waits treat timeout and mi
 
 The `pytest_runtest_makereport` hook saves timestamped PNG files for setup/call failures in `screenshots/` or the active dashboard run directory. pytest-html embeds the image into reports.
 
-## 7. Complete Independent Test Case Documentation
+## 7. Ordered Customer Journey
 
-The following is based on the 13 Pytest functions in `tests/` and `utils/storefront_scenarios.py`.
+The only default Pytest case is one stateful end-to-end function. It runs the following helper steps in sequence; later stages do not start if an earlier stage fails.
 
-| ID | Test name | Objective | Preconditions | Main steps / test data | Expected result | Validation performed |
-|---|---|---|---|---|---|---|
-| TC01 | `test_tc01_valid_user_login` | Verify valid sign-in | Browser at `/login` | Enter `standard_user` / masked password; click sign-in | `/inventory.html` and `Products` heading | URL contains inventory fragment; heading equals Products |
-| TC02 | `test_tc02_invalid_login_credentials` | Verify invalid credential rejection | Browser at `/login` | Enter `invalid_user` / `wrong_password`; submit | Error message is displayed | Message contains configured invalid-login text |
-| TC03 | `test_tc03_empty_login_credentials` | Verify empty credential rejection | Browser at `/login` | Submit without inputs | “Username is required” | Error text equals/contains configured message |
-| TC04 | `test_tc04_navigate_to_products_page` | Verify catalogue navigation | Authenticated session | Open catalogue/navigation | Products heading and catalogue visible | URL, heading, and product count > 0 |
-| TC05 | `test_tc05_sort_products_by_price_low_to_high` | Verify ascending price sort | Authenticated session on catalogue | Select `Price: Low to High` | Prices displayed ascending | Returned price list equals `sorted(prices)` |
-| TC06 | `test_tc06_add_product_to_cart_and_validate_count` | Verify add-to-cart | Authenticated, empty cart | Add `Aster Everyday Backpack` | Badge increases to 1 | Initial badge 0 and final badge 1 |
-| TC07 | `test_tc07_remove_product_from_cart` | Verify cart removal | Empty cart setup, then add one product | Add backpack; open bag; remove it | Empty cart and badge 0 | Item list empty; heading is Your Cart; badge 0 |
-| TC08 | `test_tc08_verify_selected_products_and_quantities` | Verify multiple cart items | Empty cart setup | Add backpack and Orbit Insulated Bottle | Both appear with quantity 1 | Set of `(name, quantity)` equals expected pair |
-| TC09 | `test_tc09_proceed_to_checkout_with_valid_data` | Verify valid checkout progression | Product in cart | Fill valid customer fields and continue | Reach Checkout Overview | URL and overview heading |
-| TC10 | `test_tc10_checkout_validation_when_required_data_is_missing` | Verify required checkout validation | Product in cart | Leave first name empty; submit | “Error: First Name is required” | Validation text is present |
-| TC11 | `test_tc11_complete_checkout_and_verify_order_confirmation` | Verify order completion | Valid details and cart item | Continue to overview and finish | Confirmation heading/message | URL fragment, complete header, complete text |
-| TC12 | `test_tc12_logout_and_verify_login_page` | Verify logout | Signed-in user | Open account menu and sign out | Return to `/login` | Login button visible |
-| TC13 | `test_tc13_new_user_registration` | Verify repeat-safe registration | Browser at `/register` | Empty validation, unique account registration, sign-in | Success and authenticated catalogue | Required-field validation, success text, and sign-in |
+| ID | Stage | Verified behavior |
+|---|---|---|
+| TC01 | User Registration | Required/invalid details, password-match validation, unique registration |
+| TC02 | User Login | Reject invalid/empty credentials, then perform one successful login with the new account |
+| TC03 | Browse Products | Product names, prices, and non-empty catalogue |
+| TC04 | Browse by Category | Selected category and matching product categories |
+| TC05 | Search Products | Relevant results and no-results behavior |
+| TC06 | Sort Products by Price | Ascending and descending order |
+| TC07 | Add Products to Cart | Add two products and verify cart count/content |
+| TC08 | View and Update Shopping Cart | Product prices, quantity, totals, and item removal |
+| TC09 | Proceed to Checkout | Retained cart and entered customer details |
+| TC10 | Checkout Validation | Missing-field error, then successful continuation |
+| TC11 | Complete Order | Review products, delivery details, total, and confirmation |
+| TC12 | Logout | Sign out and verify protected account route redirects to login |
 
-**Verified status:** The checked-in `test-results/latest.json` records 13 passed, 0 failed, 0 errors, 0 skipped, generated at 2026-12-14T10:51:10.750169+00:00. `reports/validation_13_case.html` also displays 13 passed.
+`test-results/latest.json`, `reports/test_cases_results.xlsx`, and `reports/customer_journey_report.html` are generated from actual assertions. A failed stage receives the screenshot and failure reason; stages not reached remain skipped. Historical 13-case reports below are retained as history and do not describe the current suite.
 
 ## 8. Testing Dashboard
 
@@ -480,7 +476,7 @@ VerityQA provides a visual control surface for:
 - Project information
 - Test discovery
 - Full suite runs
-- Single-test runs
+- Stage-level status for the atomic customer journey (individual stage execution is not supported)
 - Presentation demo
 - Live test status
 - Execution history
@@ -504,15 +500,15 @@ It supports responsive layout and light/dark theme preference.
 
 ### 8.3 Discovery
 
-`discover_test_cases()` parses test files using Python's `ast` module. It extracts test function names, docstrings, relative modules, IDs, and node IDs. The independent suite discovers 13 cases; demo discovery supports the 15 `demo_mode/test_journey.py` functions.
+`discover_test_cases()` exposes the 12 journey stage records from the shared stage definitions, each mapped to the same atomic Pytest test. Dashboard display order is TC01-TC12 for both normal and visible demo runs.
 
 ### 8.4 Controls
 
 The dashboard can:
 
-- Run the full independent suite.
+- Run the complete customer journey.
 - Run the presentation demo.
-- Run an individual independent test.
+- Show per-stage running, passed, failed, or skipped state.
 - Poll and display live test status.
 - Display current action and expected/actual result.
 - Open run reports and failure screenshots.
@@ -570,40 +566,30 @@ Suite summaries are stored in `reports/history.json`. Agent summaries are stored
 
 ### 9.1 Implementation
 
-`demo_mode/test_journey.py` contains 15 ordered tests. It is separate from the independent suite because it deliberately:
+The presentation demo is a wrapper around `utils/customer_journey.py`, the same customer journey implementation used by the normal suite. It uses one Chrome instance and one authenticated storefront session. `JourneyReporter` emits each stage as it executes; failed and unreached stages are never reported as passed.
 
-- Reuses one Chrome session.
-- Reuses application/cart/session state.
-- Demonstrates registration, logout, login, and shopping as one story.
-- Applies configured character/action/navigation/result pacing.
-- Prints step actions and holds browser results in visible Chrome.
-
-### 9.2 Exact 15-step sequence
+### 9.2 Exact 12-stage sequence
 
 | Step | ID | Demonstrated behavior |
 |---|---|---|
-| 1 | TC13 | Submit required-field validation, register a unique account, and show success |
-| 2 | TC01 | Sign in with the newly created account |
-| 3 | TC12 | Sign out |
-| 4 | SHOP01 | Open the homepage and sign in once for shopping |
-| 5 | SHOP02 | Browse the product catalogue |
-| 6 | SHOP03 | Search for “backpack” |
-| 7 | SHOP04 | Filter Accessories under $75 and sort low to high |
-| 8 | SHOP05 | Open Aster Everyday Backpack details and toggle wishlist |
-| 9 | SHOP06 | Add the backpack to bag |
-| 10 | SHOP07 | Add Orbit Insulated Bottle and open bag |
-| 11 | SHOP08 | Increase backpack quantity to 2 and verify totals |
-| 12 | SHOP09 | Remove bottle and verify backpack quantity and totals |
-| 13 | SHOP10 | Submit missing checkout first name and show validation |
-| 14 | SHOP11 | Fill valid delivery details and review order |
-| 15 | SHOP12 | Place demo order and verify confirmation |
+| 1 | TC01 | Validate and register a unique account |
+| 2 | TC02 | Reject invalid/empty credentials, then log in once with the new account |
+| 3 | TC03 | Browse products and verify product information |
+| 4 | TC04 | Filter and verify a product category |
+| 5 | TC05 | Search for a match and verify no-results behavior |
+| 6 | TC06 | Verify ascending and descending price sorting |
+| 7 | TC07 | Add two products and verify the cart |
+| 8 | TC08 | Update quantity, verify totals, and remove one product |
+| 9 | TC09 | Continue from the existing cart and enter customer details |
+| 10 | TC10 | Verify missing-field validation and continue |
+| 11 | TC11 | Review the order and verify order confirmation |
+| 12 | TC12 | Log out and verify protected account pages redirect to login |
 
-### 9.3 Differences from independent tests
+### 9.3 Reporting and limits
 
-- Independent tests run in function-reset browser state and do not preserve a cart or account by design.
-- The presentation journey shares `_chrome_session` and demo state.
-- Demo pacing is active and character typing pauses are applied.
-- Normal Pytest suite excludes `demo_mode/test_journey.py` because `pytest.ini` has `testpaths = tests`.
+- The dashboard exposes each stage separately, but stage-level execution is disabled because later stages depend on prior state.
+- `test-results/latest.json`, `reports/test_cases_results.xlsx`, and `reports/customer_journey_report.html` contain actual outcomes and per-stage durations.
+- The checkout form does not implement delivery-date selection; the journey records this as unsupported rather than simulating it.
 
 ### 9.4 Browser behavior
 
@@ -617,10 +603,10 @@ Start the demo store before Selenium:
 .\venv\Scripts\python -m uvicorn demo_app.server:app --host 127.0.0.1 --port 3000
 ```
 
-Run the presentation in visible Chrome:
+Run the same journey in visible Chrome:
 
 ```powershell
-.\venv\Scripts\python -m pytest -v --headed --demo demo_mode\test_journey.py
+.\venv\Scripts\python.exe run_demo.py
 ```
 
 Run with explicit pacing:
@@ -635,7 +621,8 @@ Run through the dashboard with **Run presentation demo**. This causes `TestRunMa
 
 ### 10.1 HTML reports
 
-- `reports/report.html`: current/last standard report target.
+- `reports/customer_journey_report.html`: latest TC01-TC12 stage-level outcome, duration, and failure evidence.
+- `reports/report.html`: historical raw pytest-html output; the current wrappers do not overwrite it.
 - `reports/validation_13_case.html`: verified 13-case independent report, 13 passed.
 - `reports/validation_presentation_demo.html`: verified 15-step presentation report, 15 passed.
 - `reports/runs/<run_id>/report.html`: dashboard run reports.
@@ -647,7 +634,7 @@ Run through the dashboard with **Run presentation demo**. This causes `TestRunMa
 
 ### 10.3 JSON execution results
 
-`test-results/latest.json` contains the latest independent run summary and detailed records. The checked-in file records 13 total, 13 passed, 0 failed, 0 errors, 0 skipped.
+`test-results/latest.json` contains the latest overall journey result and 12 ordered stage records. Each record includes its actual status, duration, actions, and failure evidence; stages not reached remain skipped.
 
 Dashboard suite runs write `reports/runs/<run_id>/results.json`.
 
@@ -666,16 +653,16 @@ Examples include:
 - `screenshots/FAIL_test_tc08_verify_selected_products_and_quantities_20261213_234525_471963.png`
 - `screenshots/FAIL_test_tc09_update_product_quantity_and_totals_20261213_201808_722364.png`
 
-These are historical evidence; the checked-in latest independent JSON has no failures.
+These are historical examples. Current journey failures create a screenshot and attach it to the failed stage and report.
 
 ### 10.6 Verified versus historical
 
 | Artifact | Evidence | Interpretation |
 |---|---|---|
-| `test-results/latest.json` | 13/13 passed | Latest structured independent result stored at handover time |
+| `test-results/latest.json` | Current run status | Latest journey outcome; generated by the most recent actual execution |
 | `reports/validation_13_case.html` | 13 passed | Dedicated 13-case validation report |
 | `reports/validation_presentation_demo.html` | 15 passed | Dedicated 15-step presentation report |
-| `test_results.md` | 13 and 15 summaries | Development summary; HTML/JSON confirm independent results |
+| `test_results.md` | Current journey summary | Current run details; historical runs remain in reports history |
 | `reports/history.json` | Mixed later runs | Historical dashboard runs, including failures/errors |
 | `reports/agent_history.json` | Mixed PASS/BLOCKED/PASS | Historical agent evidence, not independent suite evidence |
 
@@ -742,68 +729,42 @@ powershell -ExecutionPolicy Bypass -File .\start_project.ps1
 
 The launcher stops existing listeners on ports 3000 and 8000, starts both servers, polls readiness, and opens VerityQA in Chrome. Press Ctrl+C to stop.
 
-### 11.6 Run individual cases
+### 11.6 Run a focused legacy regression case
 
-The node ID format is `tests/<file>.py::test_<name>`:
+Legacy standalone cases are isolated under `tests/regression/` and are not the customer journey. Example:
 
 ```powershell
-.\venv\Scripts\python -m pytest -v tests\test_login.py::test_tc01_valid_user_login --headed
-.\venv\Scripts\python -m pytest -v tests\test_cart.py::test_tc06_add_product_to_cart_and_validate_count --headed
-.\venv\Scripts\python -m pytest -v tests\test_checkout.py::test_tc11_complete_checkout_and_verify_order_confirmation --headed
-.\venv\Scripts\python -m pytest -v tests\test_registration.py::test_tc13_new_user_registration --headed
+.\.venv\Scripts\python.exe -m pytest -v tests\regression\test_login.py::test_tc02_invalid_login_credentials --headed
 ```
 
-Use `-k` for filters:
+Do not use a `-k` filter to run part of the stateful customer journey. Dashboard stage-level run buttons are disabled for the same reason.
+
+### 11.7 Run the complete customer journey
+
+Headless Chrome:
 
 ```powershell
-.\venv\Scripts\python -m pytest -v -k "tc01 or tc11" --headed
-```
-
-### 11.7 Run all independent cases
-
-Fast headless wrapper:
-
-```powershell
-.\venv\Scripts\python run_tests.py
+.\.venv\Scripts\python.exe run_tests.py
 ```
 
 Direct Pytest:
 
 ```powershell
-.\venv\Scripts\python -m pytest -v
+.\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Visible:
+### 11.8 Run the visible customer journey
 
 ```powershell
-.\venv\Scripts\python -m pytest -v --headed
-```
-
-With HTML/JSON/Excel reporting:
-
-```powershell
-.\venv\Scripts\python -m pytest -v --headed --html=reports/report.html --self-contained-html
-```
-
-### 11.8 Run visible independent demo
-
-```powershell
-.\venv\Scripts\python run_demo.py
+.\.venv\Scripts\python.exe run_demo.py
 ```
 
 Optional pacing:
 
 ```powershell
-.\venv\Scripts\python run_demo.py --typing-ms 80 --pause-ms 1000 --hold-ms 2000
+.\.venv\Scripts\python.exe run_demo.py --typing-ms 80 --pause-ms 1000 --page-pause-ms 1200 --result-hold-ms 1500 --hold-ms 2000
 ```
-
-This wrapper runs the independent suite, not `demo_mode/test_journey.py`.
-
-### 11.9 Run continuous demo
-
-```powershell
-.\venv\Scripts\python -m pytest -v --headed --demo --typing-ms=80 --pause-ms=1000 --page-pause-ms=1200 --result-hold-ms=2000 demo_mode\test_journey.py
-```
+The visible demo calls the same journey implementation as the automated run and keeps the browser open through logout.
 
 ### 11.10 View reports
 
@@ -886,7 +847,7 @@ The repository may contain generated reports, screenshots, virtual environments,
 
 ### 13.8 Historical stale documentation
 
-**Challenge:** Older architecture files describe SauceDemo and 12 cases while current source uses Morrow Market and 13 independent cases.
+**Challenge:** Older architecture files and historical report summaries describe earlier SauceDemo or independent-test layouts.
 
 **Solution:** This handover distinguishes current executable source/reports from stale documentation and identifies `ARCHITECTURE.md` and `IMPLEMENTATION.md` as older narratives.
 

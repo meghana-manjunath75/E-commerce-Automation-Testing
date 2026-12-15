@@ -1,4 +1,4 @@
-"""Independent cart regression cases (TC06 through TC08)."""
+"""Legacy standalone cart regression cases, separate from the journey suite."""
 
 from utils.storefront_scenarios import (
     tc06_add_product,

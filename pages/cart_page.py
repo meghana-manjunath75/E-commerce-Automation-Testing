@@ -12,6 +12,8 @@ class CartPage(BasePage):
     CART_ITEMS = (By.CSS_SELECTOR, "[data-test='inventory-item']")
     ITEM_NAME = (By.CSS_SELECTOR, "[data-test='inventory-item-name']")
     ITEM_QUANTITY = (By.CSS_SELECTOR, "[data-test='item-quantity']")
+    ITEM_UNIT_PRICE = (By.CSS_SELECTOR, ".cart-unit-price")
+    ITEM_LINE_TOTAL = (By.CSS_SELECTOR, ".cart-line-total")
     CHECKOUT_BUTTON = (By.CSS_SELECTOR, "[data-test='checkout']")
     CONTINUE_SHOPPING_BUTTON = (By.CSS_SELECTOR, "[data-test='continue-shopping']")
     SUBTOTAL = (By.CSS_SELECTOR, "[data-test='cart-subtotal']")
@@ -35,6 +37,16 @@ class CartPage(BasePage):
             qty = item.find_element(*self.ITEM_QUANTITY).text.strip()
             result.append((name, qty))
         return result
+
+    def get_cart_prices(self) -> dict[str, tuple[float, float]]:
+        """Return each cart product's unit price and displayed line total."""
+        prices = {}
+        for item in self.driver.find_elements(*self.CART_ITEMS):
+            name = item.find_element(*self.ITEM_NAME).text.strip()
+            unit = self._read_amount_text(item.find_element(*self.ITEM_UNIT_PRICE).text)
+            line = self._read_amount_text(item.find_element(*self.ITEM_LINE_TOTAL).text)
+            prices[name] = (unit, line)
+        return prices
 
     def remove_product(self, product_name: str) -> None:
         """Remove a product from the cart by its display name."""
