@@ -338,7 +338,7 @@ def _apply_journey_result(nodeid: str, result: dict, data: dict) -> None:
     for record in stage_records:
         stage_nodeid = record["nodeid"]
         _dashboard_state["order"].append(stage_nodeid)
-        stage_status = stage["status"]
+        stage_status = record["status"]
         if stage_status == "Passed":
             dashboard_status = "Passed"
         elif stage_status == "Failed":

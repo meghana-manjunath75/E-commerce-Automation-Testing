@@ -36,7 +36,7 @@ The storefront is an original local demo application, not a payment or fulfillme
 ## 8. Architecture
 The framework follows a layered architecture:
 1. **External Data Layer (`config/test_data.json`, `utils/config_reader.py`):** Stores all URLs, browser settings, credentials, product names, checkout inputs, and expected assertions outside the code.
-2. **Fixture & Reporting Layer (`conftest.py`):** Creates one Chrome WebDriver for the complete journey, preserves browser state, captures failure screenshots, and exports per-stage results.
+2. **Fixture & Reporting Layer (`conftest.py`):** Creates one Chrome WebDriver for the complete journey, preserves browser state, captures failure screenshots, and exports per-stage results. Each executed journey stage also saves a Selenium screenshot in `screenshots/test_cases/`.
 3. **Demo store (`demo_app/`):** FastAPI routes render the storefront and process sign-in, registration, catalog, wishlist, cart, and demo-checkout actions. CSS and small interaction helpers are in `demo_app/static/`.
 4. **Page Object Layer (`pages/`):** `BasePage` provides shared explicit-wait helpers (`WebDriverWait`), while `LoginPage`, `InventoryPage`, `CartPage`, and `CheckoutPage` encapsulate stable storefront selectors and user actions.
 5. **Test Layer (`tests/customer_journey/`):** One Pytest test calls 12 named page-object journey steps. `demo_mode/test_journey.py` invokes the exact same journey for visible presentation.
@@ -71,6 +71,7 @@ e-commerce automation/
 ├── reports/
 │   └── report.html
 ├── screenshots/
+│   └── test_cases/                # TC01–TC12 journey checkpoint evidence
 ├── conftest.py
 ├── pytest.ini
 ├── requirements.txt
@@ -124,6 +125,8 @@ Runs generate stage-level JSON and Excel data plus an HTML journey report:
 .\.venv\Scripts\python.exe run_tests.py
 ```
 See `test-results/latest.json`, `reports/test_cases_results.xlsx`, and `reports/customer_journey_report.html`. Dashboard executions also preserve run-specific reports and failure screenshots under `reports/runs/` and `screenshots/runs/`. Historical run folders are not overwritten.
+
+The customer journey saves actual WebDriver screenshots after each successfully validated stage, and also attempts a screenshot when a stage fails. The files are named `TC01_registration.png`, `TC02_login.png`, `TC03_browse_products.png`, `TC04_category_filtering.png`, `TC05_product_search.png`, `TC06_price_sorting.png`, `TC07_add_to_cart.png`, `TC08_cart_management.png`, `TC09_checkout_details.png`, `TC10_checkout_validation.png`, `TC11_order_confirmation.png`, and `TC12_logout.png` in `screenshots/test_cases/`. A stage that was not reached does not receive a screenshot.
 
 ## 13.1 AI-Powered Natural Language Web Application Testing Agent
 In addition to the 12-stage local storefront customer journey, this project includes an **AI-Powered Natural Language Web Application Testing Agent** (`agent/` + `dashboard/`).

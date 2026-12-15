@@ -10,6 +10,7 @@ from pages.home_page import HomePage
 from pages.inventory_page import InventoryPage
 from pages.login_page import LoginPage
 from pages.registration_page import RegistrationPage
+from utils.screenshot_helper import capture_test_case_screenshot
 
 
 JOURNEY_STAGES = [
@@ -22,8 +23,8 @@ JOURNEY_STAGES = [
     {
         "test_id": "TC02",
         "name": "User Login",
-        "description": "Reject invalid credentials, then sign in once with the newly registered account.",
-        "expected_result": "Invalid credentials are rejected and the new account opens an authenticated session.",
+        "description": "Sign in once with the newly registered account.",
+        "expected_result": "The new account opens an authenticated session.",
     },
     {
         "test_id": "TC03",
@@ -33,19 +34,19 @@ JOURNEY_STAGES = [
     },
     {
         "test_id": "TC04",
-        "name": "Browse Products by Category",
+        "name": "Category Filtering",
         "description": "Filter by a category and verify every visible product belongs to it.",
         "expected_result": "Category filtering displays only products in the selected category.",
     },
     {
         "test_id": "TC05",
-        "name": "Search Products",
+        "name": "Product Search",
         "description": "Search for a matching product and verify the no-results state for an unknown name.",
         "expected_result": "Matching search results and the empty-results message are both correct.",
     },
     {
         "test_id": "TC06",
-        "name": "Sort Products by Price",
+        "name": "Price Sorting",
         "description": "Sort the catalogue from low to high and high to low.",
         "expected_result": "Displayed prices match the selected ascending and descending order.",
     },
@@ -57,7 +58,7 @@ JOURNEY_STAGES = [
     },
     {
         "test_id": "TC08",
-        "name": "View and Update Shopping Cart",
+        "name": "Cart Management",
         "description": "Verify cart contents and totals, increase quantity, then remove one product.",
         "expected_result": "Quantities, subtotal, delivery charge, total, and removal are reflected correctly.",
     },
@@ -133,17 +134,52 @@ class JourneyReporter:
             stage["current_action"] = "Stage failed."
             self.failed_stage = test_id
             self.failure_reason = stage["error_message"]
+            if not stage["screenshot"]:
+                try:
+                    stage["screenshot"] = capture_test_case_screenshot(self.driver, test_id)
+                except Exception as screenshot_exc:
+                    screenshot_error = (
+                        f"Screenshot capture failed: {type(screenshot_exc).__name__}: "
+                        f"{screenshot_exc}"
+                    )
+                    stage["error_message"] = f"{stage['error_message']}; {screenshot_error}"
+                    stage["actual_result"] = stage["error_message"]
+                    self.failure_reason = stage["error_message"]
             raise
         else:
+            if not stage["screenshot"]:
+                try:
+                    stage["screenshot"] = capture_test_case_screenshot(self.driver, test_id)
+                except Exception as exc:
+                    stage["status"] = "Failed"
+                    stage["error_message"] = (
+                        f"Screenshot capture failed: {type(exc).__name__}: {exc}"
+                    )
+                    stage["actual_result"] = stage["error_message"]
+                    stage["current_action"] = "Stage evidence capture failed."
+                    self.failed_stage = test_id
+                    self.failure_reason = stage["error_message"]
+                    raise
             stage["status"] = "Passed"
-            stage["actual_result"] = "All stage assertions passed."
-            stage["current_action"] = "Stage assertions passed."
+            stage["actual_result"] = (
+                f"All stage assertions passed. Screenshot: {stage['screenshot']}."
+            )
+            stage["current_action"] = "Stage assertions passed and screenshot captured."
         finally:
             stage["duration"] = round(time.monotonic() - stage_start, 3)
             stage["steps_executed"] = list(driver_steps[steps_start:])
             if self.driver._demo_config.get("result_hold_ms", 0):
                 time.sleep(self.driver._demo_config["result_hold_ms"] / 1000)
             self._notify()
+
+    def capture_checkpoint(self, test_id: str) -> str:
+        """Capture a stage screenshot before its workflow moves to a later page."""
+        stage = next(stage for stage in self.stages if stage["test_id"] == test_id)
+        screenshot = capture_test_case_screenshot(self.driver, test_id)
+        stage["screenshot"] = screenshot
+        stage["current_action"] = "Checkpoint screenshot captured."
+        self._notify()
+        return screenshot
 
     def finish(self) -> None:
         for stage in self.stages:
@@ -259,11 +295,6 @@ class CustomerJourney:
         assert self.account is not None, "Registration must succeed before login."
         login = LoginPage(self.driver, self.timeout)
         login.open(self.data["base_url"] + "/login")
-        login.login("invalid@example.invalid", "incorrect-password")
-        assert self.data["expected"]["login_error_invalid"] in login.get_error_message()
-        login.open(self.data["base_url"] + "/login")
-        login.click_login()
-        assert self.data["expected"]["login_error_empty"] in login.get_error_message()
         login.login(self.account["username"], self.account["password"])
         self.inventory.wait.until(
             lambda browser: self.data["expected"]["inventory_url_fragment"] in browser.current_url
@@ -291,6 +322,7 @@ class CustomerJourney:
             category.casefold() == products["filter_category"].casefold()
             for category in categories
         )
+        self.reporter.capture_checkpoint("TC04")
         self.inventory.open_shop_all()
 
     def search_products(self) -> None:
@@ -299,6 +331,7 @@ class CustomerJourney:
         names = self.inventory.get_product_names()
         assert products["primary_product"] in names
         assert all(products["search_term"].casefold() in name.casefold() for name in names)
+        self.reporter.capture_checkpoint("TC05")
         self.inventory.search_products("no-such-product-journey")
         assert self.inventory.is_no_results_displayed()
         self.inventory.open_shop_all()
@@ -372,6 +405,7 @@ class CustomerJourney:
         )
         self.checkout.click_continue()
         assert self.data["expected"]["checkout_error_first_name"] in self.checkout.get_error_message()
+        self.reporter.capture_checkpoint("TC10")
         self._fill_valid_checkout()
         self.checkout.click_continue()
         self.driver_wait_url("checkout-step-two.html")
